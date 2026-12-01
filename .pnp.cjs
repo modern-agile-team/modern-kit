@@ -48,7 +48,7 @@ const RAW_RUNTIME_STATE =
       [null, {\
         "packageLocation": "./",\
         "packageDependencies": [\
-          ["@changesets/changelog-github", "npm:1.0.1"],\
+          ["@changesets/changelog-github", "npm:2.0.0"],\
           ["@changesets/cli", "npm:3.1.0"],\
           ["@eslint/js", "virtual:ab809d7a51c6dab120da2072430db4ad7cead7ffb76bc404f75c637e64bb6b898e5efe1775501490bd08c0b87e12ee1238c136267af25e291a31c6c2f8976dee#npm:10.0.1"],\
           ["@types/node", "npm:24.19.0"],\
@@ -5736,12 +5736,12 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@changesets/changelog-github", [\
-      ["npm:1.0.1", {\
-        "packageLocation": "./.yarn/cache/@changesets-changelog-github-npm-1.0.1-251c07da32-d1538b48d8.zip/node_modules/@changesets/changelog-github/",\
+      ["npm:2.0.0", {\
+        "packageLocation": "./.yarn/cache/@changesets-changelog-github-npm-2.0.0-a4c95dd6c2-6a48575476.zip/node_modules/@changesets/changelog-github/",\
         "packageDependencies": [\
-          ["@changesets/changelog-github", "npm:1.0.1"],\
+          ["@changesets/changelog-github", "npm:2.0.0"],\
           ["@changesets/get-github-info", "npm:1.0.1"],\
-          ["@changesets/types", "npm:7.0.0"]\
+          ["@changesets/types", "npm:7.1.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5891,13 +5891,6 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["@changesets/types", [\
-      ["npm:7.0.0", {\
-        "packageLocation": "./.yarn/cache/@changesets-types-npm-7.0.0-ec8b4c80be-494e09ff94.zip/node_modules/@changesets/types/",\
-        "packageDependencies": [\
-          ["@changesets/types", "npm:7.0.0"]\
-        ],\
-        "linkType": "HARD"\
-      }],\
       ["npm:7.1.0", {\
         "packageLocation": "./.yarn/cache/@changesets-types-npm-7.1.0-ac5f0bc188-daff2248ef.zip/node_modules/@changesets/types/",\
         "packageDependencies": [\
@@ -22710,7 +22703,7 @@ const RAW_RUNTIME_STATE =
       ["workspace:.", {\
         "packageLocation": "./",\
         "packageDependencies": [\
-          ["@changesets/changelog-github", "npm:1.0.1"],\
+          ["@changesets/changelog-github", "npm:2.0.0"],\
           ["@changesets/cli", "npm:3.1.0"],\
           ["@eslint/js", "virtual:ab809d7a51c6dab120da2072430db4ad7cead7ffb76bc404f75c637e64bb6b898e5efe1775501490bd08c0b87e12ee1238c136267af25e291a31c6c2f8976dee#npm:10.0.1"],\
           ["@types/node", "npm:24.19.0"],\
