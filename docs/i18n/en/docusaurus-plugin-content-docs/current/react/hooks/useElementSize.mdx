@@ -1,0 +1,108 @@
+import { useElementSize } from '@modern-kit/react';
+import { useState } from 'react';
+
+# useElementSize
+
+A custom hook that tracks and returns the size of the target element.
+
+It detects size changes of the element with [useResizeObserver](./useResizeObserver) and updates `size`.
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useElementSize/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface ElementSize {
+  width: number;
+  height: number;
+}
+
+interface UseElementSizeReturnType<T extends HTMLElement> {
+  ref: React.RefCallback<T>;
+  size: ElementSize;
+}
+
+function useElementSize<T extends HTMLElement>(
+  box?: ResizeObserverBoxOptions
+): UseElementSizeReturnType<T>;
+```
+
+<br />
+
+### Parameters
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `box` | `ResizeObserverBoxOptions` | `'content-box'` | Box model used to measure the size (`content-box`, `border-box`, `device-pixel-content-box`) |
+
+<br />
+
+### Returns
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `ref` | `React.RefCallback<T>` | Callback ref to attach to the element to track |
+| `size` | `{ width: number; height: number }` | The current size of the element. Initially `{ width: 0, height: 0 }`. |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Depending on `box`, the size is measured with one of the following values.
+  - `content-box`: `entry.contentBoxSize`, which includes only the content size.
+  - `border-box`: `entry.borderBoxSize`, which includes the content, `padding`, and `border` sizes. (excluding margin)
+  - `device-pixel-content-box`: `entry.devicePixelContentBoxSize`, the content size in device pixels.
+- In browsers that do not support these values (such as `devicePixelContentBoxSize` in Safari), the size from `entry.contentRect` is used.
+- It re-renders whenever the size changes. To react to size changes without rendering, use [useResizeObserver](./useResizeObserver).
+:::
+
+<br />
+
+## Usage
+
+```tsx title="typescript"
+import { useElementSize } from '@modern-kit/react';
+
+const Example = () => {
+  const { ref, size } = useElementSize<HTMLDivElement>('border-box');
+
+  return (
+    <div ref={ref} style={{ width: '100%', padding: '10px', border: '1px solid' }}>
+      {`width: ${size.width}, height: ${size.height}`}
+    </div>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [box, setBox] = useState('content-box');
+  const { ref, size } = useElementSize(box);
+
+  return (
+    <div>
+      <div style={{ marginBottom: '12px' }}>
+        <button onClick={() => setBox('content-box')}>content-box</button>
+        <button onClick={() => setBox('border-box')} style={{ marginLeft: '8px' }}>border-box</button>
+      </div>
+      <div
+        ref={ref}
+        style={{ width: '100%', padding: '10px', border: '5px solid #2a6b44', background: '#439966', color: '#fff' }}>
+        Try resizing the browser window. <br />
+        {`box: ${box}, width: ${size.width}, height: ${size.height}`}
+      </div>
+    </div>
+  );
+};
+
+<Example />

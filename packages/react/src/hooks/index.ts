@@ -18,6 +18,7 @@ export * from './useDeepCompareEffect';
 export * from './useDidUpdateEffect';
 export * from './useDocumentTitle';
 export * from './useDropZone';
+export * from './useElementSize';
 export * from './useEventListener';
 export * from './useFileReader';
 export * from './useFocus';

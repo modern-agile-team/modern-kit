@@ -1,76 +1,84 @@
-import { noop } from '@modern-kit/utils';
+import { useCallback, useEffect, useState } from 'react';
 import { usePreservedCallback } from '../usePreservedCallback';
-import { useEffect, useRef, useState } from 'react';
 
-interface UseResizeObserver<T extends HTMLElement> {
-  ref: React.RefObject<T | null>;
-  contentRect: ContentRect;
+interface UseResizeObserverOptions {
+  action: (entry: ResizeObserverEntry) => void;
+  box?: ResizeObserverBoxOptions;
 }
 
-type ContentRect = Omit<DOMRectReadOnly, 'toJSON'>;
-
-const initialState: ContentRect = {
-  bottom: 0,
-  height: 0,
-  left: 0,
-  right: 0,
-  top: 0,
-  width: 0,
-  x: 0,
-  y: 0,
-};
+interface UseResizeObserverReturnType<T extends HTMLElement> {
+  ref: React.RefCallback<T>;
+}
 
 /**
- * @description 지정된 타겟 요소의 크기 변화를 감지하는 React 커스텀 훅입니다.
- * 이 훅은 `ResizeObserver` API를 사용하여 요소의 크기가 변경될 때마다 특정 액션을 호출 할 수 있습니다.
+ * @description 요소의 크기가 바뀔 때마다 `action` 을 호출하는 훅입니다.
+ *
+ * `ResizeObserver` API를 사용하여 요소의 크기 변화를 감지합니다.
+ *
+ * @remarks
+ * - 크기 값을 state 로 들고 있지 않아 리사이즈마다 다시 렌더링하지 않습니다.
+ * - 화면에 크기를 그려야 한다면 `useElementSize` 를 사용합니다.
  *
  * @template T - 관찰하려는 타겟 요소의 타입
- * @param {((entry: ResizeObserverEntry) => void) | undefined} [action] - 요소의 크기가 변경될 때마다 호출되는 콜백 함수. `ResizeObserverEntry` 객체를 인자로 받습니다.
+ * @param {UseResizeObserverOptions} options - 크기 추적 옵션
+ * @param {(entry: ResizeObserverEntry) => void} options.action - 요소의 크기가 바뀔 때마다 호출되는 콜백. `ResizeObserverEntry` 를 인자로 받습니다.
+ * @param {ResizeObserverBoxOptions} [options.box='content-box'] - 변화를 감지할 박스 모델. `content-box` · `border-box` · `device-pixel-content-box`
  *
- * @returns {UseResizeObserver<T>} 타겟 요소에 대한 참조 객체(`ref`)와 해당 요소의 현재 크기 정보(`contentRect`)입니다.
+ * @returns {UseResizeObserverReturnType<T>}
+ * - `ref`: 크기 변화를 감지할 요소에 연결할 callback ref. 조건부로 렌더링되거나 교체된 요소도 따라갑니다.
  *
  * @example
  * ```tsx
- * const { ref, contentRect } = useResizeObserver<HTMLDivElement>();
+ * const { ref } = useResizeObserver<HTMLDivElement>({
+ *   action: (entry) => {
+ *     console.log('resize observer entry', entry);
+ *   },
+ * });
  *
- * return (
- *   <div ref={ref}>
- *     <p>Width: {contentRect.width}</p>
- *     <p>Height: {contentRect.height}</p>
- *   </div>
- * );
+ * return <div ref={ref} />;
+ * ```
+ *
+ * @example
+ * ```tsx
+ * const { ref } = useResizeObserver<HTMLDivElement>({
+ *   action: (entry) => {
+ *     console.log('resize observer entry', entry.borderBoxSize);
+ *   },
+ *   box: 'border-box',
+ * });
+ *
+ * return <div ref={ref} />;
  * ```
  */
-export function useResizeObserver<T extends HTMLElement>(
-  action: (entry: ResizeObserverEntry) => void = noop
-): UseResizeObserver<T> {
-  const [contentRect, setContentRect] = useState<ContentRect>(initialState);
-  const targetRef = useRef<T>(null);
+export function useResizeObserver<T extends HTMLElement>({
+  action,
+  box = 'content-box',
+}: UseResizeObserverOptions): UseResizeObserverReturnType<T> {
+  const [element, setElement] = useState<T | null>(null);
+
+  const ref = useCallback((node: T | null) => {
+    setElement(node);
+  }, []);
 
   const preservedCallbackAction = usePreservedCallback(
     ([entry]: ResizeObserverEntry[]) => {
       if (!entry) return;
 
       action(entry);
-      setContentRect(entry.contentRect);
     }
   );
 
   useEffect(() => {
-    if (!targetRef.current) {
-      return;
-    }
-
-    const targetElement = targetRef.current;
+    if (!element) return;
 
     const observer = new ResizeObserver(preservedCallbackAction);
 
-    observer.observe(targetElement);
+    observer.observe(element, { box });
 
     return () => {
-      observer.unobserve(targetElement);
+      observer.disconnect();
     };
-  }, [preservedCallbackAction]);
+  }, [element, preservedCallbackAction, box]);
 
-  return { ref: targetRef, contentRect };
+  return { ref };
 }
