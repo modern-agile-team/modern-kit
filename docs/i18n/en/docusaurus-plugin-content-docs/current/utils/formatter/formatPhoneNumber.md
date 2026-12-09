@@ -27,6 +27,7 @@ function formatPhoneNumber(value: string): string
 :::caution Caution
 - Lengths that do not match the formats above (numbers being typed, `+82` country codes, etc.) return only digits and `*` without hyphens.
 - Digits other than the area code (prefix) may be partially or fully masked with `*`.
+- Use [formatPhoneNumberInput](./formatPhoneNumberInput) to format a number while it is being typed.
 :::
 
 <br />
