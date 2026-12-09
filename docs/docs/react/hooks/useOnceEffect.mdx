@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 컴포넌트가 마운트될 때 한 번만 실행되는 커스텀 훅입니다.
 
-`useEffect`에 빈 의존성 배열(`[]`)을 전달하는 것과 동일하게 동작하지만, 의도를 명시적으로 드러냅니다.
+`useEffect`에 빈 의존성 배열(`[]`)을 전달하는 것과 동일하게 동작하지만, 의도를 명시적으로 드러냅니다. `effectCallback`이 함수를 반환하면 언마운트 시 cleanup 함수로 호출합니다.
 
 <br />
 
@@ -27,7 +27,15 @@ function useOnceEffect(effectCallback: EffectCallback): void
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `effectCallback` | `EffectCallback` | 마운트 시 한 번 실행할 effect 함수 |
+| `effectCallback` | `EffectCallback` | 마운트 시 한 번 실행할 effect 함수. cleanup 함수를 반환할 수 있습니다. |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- 개발 환경의 `StrictMode`에서는 React가 effect를 한 번 더 실행해 확인하므로 두 번 호출될 수 있습니다. 이때 두 번째 실행 전에 cleanup 함수가 호출됩니다.
+:::
 
 <br />
 

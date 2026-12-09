@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 A custom hook that runs only once when the component mounts.
 
-It behaves the same as passing an empty dependency array (`[]`) to `useEffect`, but makes the intent explicit.
+It behaves the same as passing an empty dependency array (`[]`) to `useEffect`, but makes the intent explicit. If `effectCallback` returns a function, it is called as a cleanup function on unmount.
 
 <br />
 
@@ -27,7 +27,15 @@ function useOnceEffect(effectCallback: EffectCallback): void
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `effectCallback` | `EffectCallback` | Effect function to run once on mount |
+| `effectCallback` | `EffectCallback` | Effect function to run once on mount. It can return a cleanup function. |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- In development `StrictMode`, React runs effects one extra time to check them, so the effect may be called twice. The cleanup function is called before the second run.
+:::
 
 <br />
 

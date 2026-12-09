@@ -18,4 +18,18 @@ describe('useOnceEffect', () => {
 
     expect(callback).toHaveBeenCalledTimes(1);
   });
+
+  it('effect 함수가 반환한 cleanup 함수는 언마운트 시 호출되어야 합니다.', () => {
+    const cleanup = vi.fn();
+
+    const { rerender, unmount } = renderHook(() =>
+      useOnceEffect(() => cleanup)
+    );
+
+    rerender();
+    expect(cleanup).not.toHaveBeenCalled();
+
+    unmount();
+    expect(cleanup).toHaveBeenCalledOnce();
+  });
 });

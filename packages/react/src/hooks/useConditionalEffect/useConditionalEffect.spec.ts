@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { useConditionalEffect } from '.';
 
@@ -181,5 +182,44 @@ describe('useConditionalEffect', () => {
     unmount();
 
     expect(cleanup).not.toHaveBeenCalled();
+  });
+
+  describe('StrictMode', () => {
+    it('조건 함수에는 직전에 커밋된 렌더링의 의존성 배열이 전달되어야 합니다', () => {
+      const conditionFn = vi.fn(() => false);
+
+      const { rerender } = renderHook(
+        ({ deps }) => useConditionalEffect(vi.fn(), deps, conditionFn),
+        { initialProps: { deps: [1] }, wrapper: StrictMode }
+      );
+
+      expect(conditionFn).toHaveBeenLastCalledWith(undefined, [1]);
+
+      rerender({ deps: [2] });
+
+      expect(conditionFn).toHaveBeenLastCalledWith([1], [2]);
+    });
+
+    it('조건 함수가 의존성 변경을 감지하면 effect가 실행되어야 합니다', () => {
+      const effect = vi.fn();
+      const isChanged = (
+        prevDeps: number[] | undefined,
+        currentDeps: number[]
+      ) => prevDeps?.[0] !== currentDeps[0];
+
+      const { rerender } = renderHook(
+        ({ deps }) => useConditionalEffect(effect, deps, isChanged),
+        { initialProps: { deps: [1] }, wrapper: StrictMode }
+      );
+
+      // StrictMode 는 마운트 시 effect 를 한 번 더 실행합니다.
+      expect(effect).toHaveBeenCalledTimes(2);
+
+      rerender({ deps: [1] });
+      expect(effect).toHaveBeenCalledTimes(2);
+
+      rerender({ deps: [2] });
+      expect(effect).toHaveBeenCalledTimes(3);
+    });
   });
 });
