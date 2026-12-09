@@ -1,0 +1,161 @@
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatNumberWithCommas } from '@modern-kit/utils';
+import { useState } from 'react';
+
+# useFormattedInput
+
+input에 입력하는 값을 포맷(쉼표, 하이픈 등)해 보여주면서, 커서는 입력하던 자리에 그대로 두는 커스텀 훅입니다.
+
+`value`를 바깥에서 포맷해서 넘기면, 쉼표가 생기거나 빠질 때 React가 input 값을 새로 넣으면서 커서가 맨 끝으로 이동합니다. `useFormattedInput`은 `onChange`에서 input 값을 직접 포맷하고, 커서 앞의 "포맷 전 글자 수"가 같아지는 위치로 커서를 다시 옮겨 이 문제를 해결합니다.
+
+쉼표·하이픈 같은 형식 문자를 지우면 지운 방향의 옆 글자를 대신 지웁니다. (예: `1,|500`에서 Backspace → `|500`)
+
+<br />
+
+## Code
+
+[🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useFormattedInput/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface UseFormattedInputOptions {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string, formattedValue: string) => void;
+  format: (value: string) => string;
+  parse: (formattedValue: string) => string;
+}
+
+interface UseFormattedInputReturnType {
+  formattedValue: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  rawValue: string;
+  setRawValue: (rawValue: string) => void;
+}
+
+function useFormattedInput(
+  options: UseFormattedInputOptions
+): UseFormattedInputReturnType;
+```
+
+<br />
+
+### Options
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `value` | `string` | - | 포맷 전 값. 넘기면 controlled로 동작합니다. |
+| `defaultValue` | `string` | `''` | uncontrolled일 때 포맷 전 값의 초기값 |
+| `onValueChange` | `(value: string, formattedValue: string) => void` | - | 포맷 전 값이 바뀔 때 포맷 전 값과 포맷된 값을 넘겨 호출합니다. |
+| `format` | `(value: string) => string` | - | 포맷 전 값을 화면에 보일 값으로 바꿉니다. (예: `'10000'` → `'10,000'`) |
+| `parse` | `(formattedValue: string) => string` | - | 화면에 보이는 값을 포맷 전 값으로 되돌립니다. (예: `'10,000'` → `'10000'`) |
+
+<br />
+
+### Returns
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `formattedValue` | `string` | 화면에 보일 포맷된 값. input의 `value`에 넘깁니다. |
+| `onChange` | `(event: ChangeEvent<HTMLInputElement>) => void` | input의 change 이벤트 핸들러 |
+| `rawValue` | `string` | 포맷 전 값 |
+| `setRawValue` | `(rawValue: string) => void` | 포맷 전 값을 직접 바꿉니다. 리셋 버튼 등에서 씁니다. |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- `parse`는 커서 위치를 계산할 때 `'1,5'`처럼 잘린 값에도 호출하므로, 형식 문자만 빼는 함수여야 합니다.
+- 한글처럼 조합 중인 입력에는 쓰지 않습니다. 숫자 위주의 필드(금액, 전화번호, 카드번호 등)에 맞춰져 있습니다.
+- `type="number"`, `type="email"`처럼 커서 지정을 지원하지 않는 input에서는 커서를 옮기지 않습니다. 숫자 키패드가 필요하면 `inputMode="numeric"`을 사용하세요.
+:::
+
+<br />
+
+## Usage
+
+### controlled
+
+```tsx title="typescript"
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatNumberWithCommas } from '@modern-kit/utils';
+
+const Example = () => {
+  const [amount, setAmount] = useState('');
+  const { formattedValue, onChange, setRawValue } = useFormattedInput({
+    value: amount,
+    onValueChange: setAmount,
+    format: formatNumberWithCommas,
+    parse: extractNumber,
+  });
+
+  return (
+    <>
+      <input inputMode="numeric" value={formattedValue} onChange={onChange} />
+      <button onClick={() => setRawValue('')}>지우기</button>
+      <p>{amount}</p> {/* 포맷 전 값: '10000' */}
+    </>
+  );
+};
+```
+
+<br />
+
+### uncontrolled
+
+```tsx title="typescript"
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatPhoneNumber } from '@modern-kit/utils';
+
+const Example = () => {
+  const { formattedValue, onChange, rawValue } = useFormattedInput({
+    format: formatPhoneNumber,
+    parse: extractNumber,
+  });
+
+  return (
+    <>
+      <input inputMode="tel" value={formattedValue} onChange={onChange} />
+      <button onClick={() => submit(rawValue)}>저장</button>
+    </>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [amount, setAmount] = useState('');
+  const { formattedValue, onChange, setRawValue } = useFormattedInput({
+    value: amount,
+    onValueChange: setAmount,
+    format: formatNumberWithCommas,
+    parse: extractNumber,
+  });
+
+  return (
+    <div>
+      <input
+        inputMode="numeric"
+        value={formattedValue}
+        onChange={onChange}
+        placeholder="금액을 입력하세요"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <button onClick={() => setRawValue('')} style={{ marginLeft: '8px' }}>
+        지우기
+      </button>
+      <p>formattedValue: {formattedValue}</p>
+      <p>rawValue: {amount}</p>
+      <p>🧪 숫자 중간에 입력하거나 쉼표 뒤에서 Backspace를 눌러 보세요.</p>
+    </div>
+  );
+};
+
+<Example />

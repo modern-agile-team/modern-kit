@@ -1,0 +1,161 @@
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatNumberWithCommas } from '@modern-kit/utils';
+import { useState } from 'react';
+
+# useFormattedInput
+
+A custom hook that formats the value typed into an input (commas, hyphens, etc.) while keeping the caret where the user was typing.
+
+If you format `value` outside and pass it in, React writes a new value into the input whenever a comma is added or removed, and the caret jumps to the end. `useFormattedInput` formats the input value directly in `onChange`, then moves the caret back to the position where the number of "unformatted characters" before it is the same.
+
+When a format character such as a comma or hyphen is deleted, the adjacent character in the deletion direction is deleted instead. (e.g. Backspace at `1,|500` → `|500`)
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useFormattedInput/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface UseFormattedInputOptions {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string, formattedValue: string) => void;
+  format: (value: string) => string;
+  parse: (formattedValue: string) => string;
+}
+
+interface UseFormattedInputReturnType {
+  formattedValue: string;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  rawValue: string;
+  setRawValue: (rawValue: string) => void;
+}
+
+function useFormattedInput(
+  options: UseFormattedInputOptions
+): UseFormattedInputReturnType;
+```
+
+<br />
+
+### Options
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `value` | `string` | - | The unformatted value. Works as controlled when provided. |
+| `defaultValue` | `string` | `''` | Initial unformatted value when uncontrolled |
+| `onValueChange` | `(value: string, formattedValue: string) => void` | - | Called with the unformatted and formatted values when the unformatted value changes. |
+| `format` | `(value: string) => string` | - | Converts the unformatted value to the displayed value. (e.g. `'10000'` → `'10,000'`) |
+| `parse` | `(formattedValue: string) => string` | - | Converts the displayed value back to the unformatted value. (e.g. `'10,000'` → `'10000'`) |
+
+<br />
+
+### Returns
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `formattedValue` | `string` | The formatted value to display. Pass it to the input's `value`. |
+| `onChange` | `(event: ChangeEvent<HTMLInputElement>) => void` | The input's change event handler |
+| `rawValue` | `string` | The unformatted value |
+| `setRawValue` | `(rawValue: string) => void` | Sets the unformatted value directly. Useful for reset buttons. |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- `parse` is also called with truncated values such as `'1,5'` when calculating the caret position, so it must only strip format characters.
+- Not intended for composing input such as Korean. It is designed for numeric fields (amounts, phone numbers, card numbers, etc.).
+- The caret is not moved for inputs that do not support selection, such as `type="number"` and `type="email"`. Use `inputMode="numeric"` if you need a numeric keypad.
+:::
+
+<br />
+
+## Usage
+
+### controlled
+
+```tsx title="typescript"
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatNumberWithCommas } from '@modern-kit/utils';
+
+const Example = () => {
+  const [amount, setAmount] = useState('');
+  const { formattedValue, onChange, setRawValue } = useFormattedInput({
+    value: amount,
+    onValueChange: setAmount,
+    format: formatNumberWithCommas,
+    parse: extractNumber,
+  });
+
+  return (
+    <>
+      <input inputMode="numeric" value={formattedValue} onChange={onChange} />
+      <button onClick={() => setRawValue('')}>Clear</button>
+      <p>{amount}</p> {/* unformatted value: '10000' */}
+    </>
+  );
+};
+```
+
+<br />
+
+### uncontrolled
+
+```tsx title="typescript"
+import { useFormattedInput } from '@modern-kit/react';
+import { extractNumber, formatPhoneNumber } from '@modern-kit/utils';
+
+const Example = () => {
+  const { formattedValue, onChange, rawValue } = useFormattedInput({
+    format: formatPhoneNumber,
+    parse: extractNumber,
+  });
+
+  return (
+    <>
+      <input inputMode="tel" value={formattedValue} onChange={onChange} />
+      <button onClick={() => submit(rawValue)}>Save</button>
+    </>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [amount, setAmount] = useState('');
+  const { formattedValue, onChange, setRawValue } = useFormattedInput({
+    value: amount,
+    onValueChange: setAmount,
+    format: formatNumberWithCommas,
+    parse: extractNumber,
+  });
+
+  return (
+    <div>
+      <input
+        inputMode="numeric"
+        value={formattedValue}
+        onChange={onChange}
+        placeholder="Enter an amount"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <button onClick={() => setRawValue('')} style={{ marginLeft: '8px' }}>
+        Clear
+      </button>
+      <p>formattedValue: {formattedValue}</p>
+      <p>rawValue: {amount}</p>
+      <p>🧪 Try typing in the middle of the number, or pressing Backspace after a comma.</p>
+    </div>
+  );
+};
+
+<Example />
