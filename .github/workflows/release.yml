@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - main
+# 연속 머지로 릴리스가 동시에 실행되면 changeset-release/main 브랜치를 두고 경쟁해 실패할 수 있어 한 번에 하나만 실행합니다.
+# 배포(publish) 도중 취소되지 않도록 진행 중인 실행은 취소하지 않습니다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   packages-release:
     runs-on: ubuntu-latest
