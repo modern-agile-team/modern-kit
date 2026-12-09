@@ -1,10 +1,11 @@
 import { useResizeObserver } from '@modern-kit/react';
+import { useState } from 'react';
 
 # useResizeObserver
 
-`ref`를 할당한 타겟 엘리먼트의 DOM 크기 변화를 감지하는 커스텀 훅입니다.
+요소의 크기가 바뀔 때마다 `action`을 호출하는 커스텀 훅입니다.
 
-`ResizeObserver` API를 사용하여 요소의 크기가 변경될 때마다 `action` 콜백을 호출하고, 현재 크기 정보를 `contentRect`로 반환합니다.
+`ResizeObserver` API를 사용하여 요소의 크기 변화를 감지합니다. 크기 값을 state로 들고 있지 않아 리사이즈마다 다시 렌더링하지 않습니다.
 
 <br />
 
@@ -17,14 +18,18 @@ import { useResizeObserver } from '@modern-kit/react';
 ## Interface
 
 ```ts title="typescript"
-type ContentRect = Omit<DOMRectReadOnly, 'toJSON'>;
+interface UseResizeObserverOptions {
+  action: (entry: ResizeObserverEntry) => void;
+  box?: ResizeObserverBoxOptions;
+}
 
-const useResizeObserver: <T extends HTMLElement>(
-  action?: (entry: ResizeObserverEntry) => void
-) => {
-  ref: React.RefObject<T | null>;
-  contentRect: ContentRect;
-};
+interface UseResizeObserverReturnType<T extends HTMLElement> {
+  ref: React.RefCallback<T>;
+}
+
+function useResizeObserver<T extends HTMLElement>(
+  options: UseResizeObserverOptions
+): UseResizeObserverReturnType<T>;
 ```
 
 <br />
@@ -33,7 +38,8 @@ const useResizeObserver: <T extends HTMLElement>(
 
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `action` | `(entry: ResizeObserverEntry) => void` | `noop` | 요소의 크기가 변경될 때마다 호출되는 콜백 함수 |
+| `action` | `(entry: ResizeObserverEntry) => void` | - | 요소의 크기가 바뀔 때마다 호출되는 콜백 함수 (필수) |
+| `box` | `ResizeObserverBoxOptions` | `'content-box'` | 변화를 감지할 박스 모델 (`content-box`, `border-box`, `device-pixel-content-box`) |
 
 <br />
 
@@ -41,12 +47,18 @@ const useResizeObserver: <T extends HTMLElement>(
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `ref` | `React.RefObject<T \| null>` | 크기 변화를 감지할 타겟 엘리먼트에 연결하는 ref |
-| `contentRect` | `ContentRect` | 타겟 엘리먼트의 현재 크기 정보 (`width`, `height`, `top`, `left`, `right`, `bottom`, `x`, `y`) |
+| `ref` | `React.RefCallback<T>` | 크기 변화를 감지할 요소에 연결할 callback ref. 조건부로 렌더링되거나 교체된 요소도 따라갑니다. |
 
 <br />
 
 ## Remarks
+
+:::caution 주의사항
+- `ref`는 `RefObject`가 아닌 callback ref입니다. `ref.current`로 요소에 접근할 수 없습니다.
+- 크기를 반환하지 않습니다. 화면에 크기를 그려야 한다면 [useElementSize](./useElementSize)를 사용하세요.
+:::
+
+<br />
 
 :::tip 참고 자료
 
@@ -62,26 +74,20 @@ const useResizeObserver: <T extends HTMLElement>(
 import { useResizeObserver } from '@modern-kit/react';
 
 const Example = () => {
-  const { ref, contentRect } = useResizeObserver<HTMLDivElement>((entry) => {
-    console.log('resize', entry);
-  });
+  const [width, setWidth] = useState(0);
 
-  const boxStyle = useMemo(() => {
-    return {
-      width: '100%',
-      height: '400px',
-      background: '#439966',
-      fontSize: '2rem',
-      color: '#fff',
-    }
-  }, []);
+  const { ref } = useResizeObserver<HTMLDivElement>({
+    action: (entry) => {
+      setWidth(entry.contentRect.width);
+    },
+  });
 
   return (
     <div
       ref={ref}
-      style={boxStyle}>
+      style={{ width: '100%', height: '200px', background: '#439966', color: '#fff' }}>
       브라우저 너비를 줄여보세요. <br />
-      {`width: ${contentRect.width}, height: ${contentRect.height}`}
+      {`width: ${width}`}
     </div>
   );
 };
@@ -89,18 +95,25 @@ const Example = () => {
 
 <br />
 
-export const ResizeObserver = () => {
-  const { ref, contentRect } = useResizeObserver((entry) => {
-    console.log('resize', entry);
+### Example
+
+export const Example = () => {
+  const [width, setWidth] = useState(0);
+
+  const { ref } = useResizeObserver({
+    action: (entry) => {
+      setWidth(entry.contentRect.width);
+    },
   });
+
   return (
     <div
       ref={ref}
-      style={{ width: '100%', height: '400px', background: '#439966', fontSize: '2rem', color: '#fff' }}>
+      style={{ width: '100%', height: '200px', background: '#439966', fontSize: '2rem', color: '#fff' }}>
       브라우저 너비를 줄여보세요. <br />
-      {`width: ${contentRect.width}, height: ${contentRect.height}`}
+      {`width: ${width}`}
     </div>
   );
 };
 
-<ResizeObserver />
+<Example />

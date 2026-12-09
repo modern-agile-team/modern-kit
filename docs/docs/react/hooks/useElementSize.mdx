@@ -1,0 +1,108 @@
+import { useElementSize } from '@modern-kit/react';
+import { useState } from 'react';
+
+# useElementSize
+
+지정된 타겟 요소의 크기 정보를 추적하고, 반환하는 커스텀 훅입니다.
+
+[useResizeObserver](./useResizeObserver)로 요소의 크기 변화를 감지해 `size`를 갱신합니다.
+
+<br />
+
+## Code
+
+[🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useElementSize/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface ElementSize {
+  width: number;
+  height: number;
+}
+
+interface UseElementSizeReturnType<T extends HTMLElement> {
+  ref: React.RefCallback<T>;
+  size: ElementSize;
+}
+
+function useElementSize<T extends HTMLElement>(
+  box?: ResizeObserverBoxOptions
+): UseElementSizeReturnType<T>;
+```
+
+<br />
+
+### Parameters
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `box` | `ResizeObserverBoxOptions` | `'content-box'` | 크기를 측정할 박스 모델 (`content-box`, `border-box`, `device-pixel-content-box`) |
+
+<br />
+
+### Returns
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `ref` | `React.RefCallback<T>` | 크기를 추적할 요소에 연결할 callback ref |
+| `size` | `{ width: number; height: number }` | 요소의 현재 크기. 처음에는 `{ width: 0, height: 0 }`입니다. |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- `box`에 따라 아래 값 중 하나로 크기를 측정합니다.
+  - `content-box`: `entry.contentBoxSize`, 콘텐츠 크기만 포함합니다.
+  - `border-box`: `entry.borderBoxSize`, 콘텐츠와 `padding`, `border` 크기를 포함합니다. (margin 제외)
+  - `device-pixel-content-box`: `entry.devicePixelContentBoxSize`, 디바이스 픽셀 단위의 콘텐츠 크기입니다.
+- 위 값을 지원하지 않는 브라우저(Safari의 `devicePixelContentBoxSize` 등)에서는 `entry.contentRect`의 크기를 사용합니다.
+- 크기가 바뀔 때마다 다시 렌더링합니다. 렌더링 없이 크기 변화에 반응만 하려면 [useResizeObserver](./useResizeObserver)를 사용하세요.
+:::
+
+<br />
+
+## Usage
+
+```tsx title="typescript"
+import { useElementSize } from '@modern-kit/react';
+
+const Example = () => {
+  const { ref, size } = useElementSize<HTMLDivElement>('border-box');
+
+  return (
+    <div ref={ref} style={{ width: '100%', padding: '10px', border: '1px solid' }}>
+      {`width: ${size.width}, height: ${size.height}`}
+    </div>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [box, setBox] = useState('content-box');
+  const { ref, size } = useElementSize(box);
+
+  return (
+    <div>
+      <div style={{ marginBottom: '12px' }}>
+        <button onClick={() => setBox('content-box')}>content-box</button>
+        <button onClick={() => setBox('border-box')} style={{ marginLeft: '8px' }}>border-box</button>
+      </div>
+      <div
+        ref={ref}
+        style={{ width: '100%', padding: '10px', border: '5px solid #2a6b44', background: '#439966', color: '#fff' }}>
+        브라우저 너비를 줄여보세요. <br />
+        {`box: ${box}, width: ${size.width}, height: ${size.height}`}
+      </div>
+    </div>
+  );
+};
+
+<Example />
