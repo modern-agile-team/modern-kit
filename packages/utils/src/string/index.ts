@@ -8,6 +8,7 @@ export * from './extractChars';
 export * from './extractNumber';
 export * from './repeatCharacters';
 export * from './reverseString';
+export * from './splitByLengths';
 export * from './serialize';
 export * from './trim';
 export * from './trimStart';

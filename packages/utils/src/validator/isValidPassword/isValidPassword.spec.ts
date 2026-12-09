@@ -135,22 +135,22 @@ describe('isValidPassword', () => {
   it('유효하지 않은 길이 값에 대해 오류를 발생시켜야 합니다.', () => {
     expect(() =>
       isValidPassword('Password@1234', { minLength: NaN })
-    ).toThrowError();
+    ).toThrow();
 
     expect(() =>
       isValidPassword('Password@1234', { minLength: -1 })
-    ).toThrowError();
+    ).toThrow();
 
     expect(() =>
       isValidPassword('Password@1234', { minLength: 1.1 })
-    ).toThrowError();
+    ).toThrow();
 
     expect(() =>
       isValidPassword('Password@1234', { maxLength: Infinity })
-    ).toThrowError();
+    ).toThrow();
 
     expect(() =>
       isValidPassword('Password@1234', { maxRepeatChars: NaN })
-    ).toThrowError();
+    ).toThrow();
   });
 });

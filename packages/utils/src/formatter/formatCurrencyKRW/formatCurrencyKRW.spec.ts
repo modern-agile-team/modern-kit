@@ -31,4 +31,9 @@ describe('formatCurrencyKRW', () => {
       'value는 숫자 혹은 숫자로 이뤄진 문자열이여야 합니다.'
     );
   });
+
+  it('0을 포맷팅하면 "0원"을 반환해야 합니다', () => {
+    expect(formatCurrencyKRW(0)).toBe('0원');
+    expect(formatCurrencyKRW('0')).toBe('0원');
+  });
 });

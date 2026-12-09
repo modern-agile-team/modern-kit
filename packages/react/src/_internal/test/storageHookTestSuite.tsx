@@ -202,7 +202,7 @@ export function describeStorageHook(
           } else {
             result.current.removeState();
           }
-        }).toThrowError();
+        }).toThrow();
       }
     );
   });

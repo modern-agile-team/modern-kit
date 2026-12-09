@@ -28,4 +28,16 @@ describe('formatNumberWithCommas', () => {
       'value는 숫자 혹은 숫자로 이뤄진 문자열이여야 합니다.'
     );
   });
+
+  it('빈 문자열(공백만 있는 문자열 포함)이면 빈 문자열을 반환해야 합니다.', () => {
+    expect(formatNumberWithCommas('')).toBe('');
+    expect(formatNumberWithCommas('   ')).toBe('');
+  });
+
+  it('유한한 숫자가 아니면 에러를 던져야 합니다.', () => {
+    expect(() => formatNumberWithCommas(NaN)).toThrow();
+    expect(() => formatNumberWithCommas(Infinity)).toThrow();
+    expect(() => formatNumberWithCommas(-Infinity)).toThrow();
+    expect(() => formatNumberWithCommas('Infinity')).toThrow();
+  });
 });
