@@ -38,7 +38,7 @@ export function groupBy<T, K extends PropertyKey>(
   arr: T[] | readonly T[],
   iteratee: (item: T) => K
 ): Record<K, T[]> {
-  const group = {} as Record<K, T[]>;
+  const group = Object.create(null) as Record<K, T[]>;
 
   for (let i = 0; i < arr.length; i++) {
     const item = arr[i];

@@ -132,4 +132,35 @@ describe('isEqual', () => {
     const arr2 = [3, 2, 1];
     expect(isEqual(new Set(arr1), new Set(arr2))).toBeFalsy();
   });
+
+  it('Date는 시각으로 비교해야 합니다.', () => {
+    expect(isEqual(new Date(2024, 0, 1), new Date(2024, 0, 1))).toBeTruthy();
+    expect(isEqual(new Date(2024, 0, 1), new Date(2024, 0, 2))).toBeFalsy();
+    expect(isEqual(new Date(NaN), new Date(NaN))).toBeTruthy();
+    expect(
+      isEqual({ date: new Date(2024, 0, 1) }, { date: new Date(2024, 0, 2) })
+    ).toBeFalsy();
+  });
+
+  it('RegExp는 source와 flags로 비교해야 합니다.', () => {
+    expect(isEqual(/abc/g, /abc/g)).toBeTruthy();
+    expect(isEqual(/abc/g, /abc/i)).toBeFalsy();
+    expect(isEqual(/abc/, /abd/)).toBeFalsy();
+  });
+
+  it('Object.create(null)로 만든 객체와 일반 객체는 내용으로 비교해야 합니다.', () => {
+    const nullProtoObj = Object.assign(Object.create(null), { a: 1 });
+
+    expect(isEqual(nullProtoObj, { a: 1 })).toBeTruthy();
+    expect(isEqual({ a: 1 }, nullProtoObj)).toBeTruthy();
+    expect(isEqual(nullProtoObj, { a: 2 })).toBeFalsy();
+  });
+
+  it('클래스 인스턴스와 일반 객체는 다르다고 판단해야 합니다.', () => {
+    class Point {
+      x = 1;
+    }
+
+    expect(isEqual(new Point(), { x: 1 })).toBeFalsy();
+  });
 });

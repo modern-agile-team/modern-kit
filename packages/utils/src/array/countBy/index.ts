@@ -43,7 +43,7 @@ export function countBy<T extends readonly any[], K extends PropertyKey>(
   iteratee?: (value: T[number]) => K
 ): Record<K, number> {
   const iterateeToUse = iteratee ?? identity;
-  const result = {} as Record<K, number>;
+  const result = Object.create(null) as Record<K, number>;
 
   for (let i = 0; i < arr.length; i++) {
     const value = arr[i] as T[number];

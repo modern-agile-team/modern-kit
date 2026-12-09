@@ -28,6 +28,15 @@ export function countBy<T extends readonly any[], K extends PropertyKey>(
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- The result is an object without a prototype (`Object.create(null)`), so keys such as `toString`, `constructor`, and `__proto__` are counted safely.
+- You cannot call `Object.prototype` methods such as `hasOwnProperty` directly on the result. Use `Object.hasOwn(result, key)` or `key in result` to check keys.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"

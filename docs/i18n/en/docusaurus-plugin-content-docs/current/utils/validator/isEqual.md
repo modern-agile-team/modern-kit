@@ -28,6 +28,16 @@ const isEqual: (source: any, target: any) => boolean
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- `Date` is compared by time (`getTime()`), and `RegExp` by `source` and `flags`.
+- Objects created with `Object.create(null)` and plain objects (`{}`) are treated as the same type and compared by content.
+- Objects with different constructors (such as a class instance and a plain object) return `false` even if their contents are the same.
+:::
+
+<br />
+
 ## Usage
 ```ts title="typescript"
 import { isEqual } from '@modern-kit/utils';
@@ -39,4 +49,17 @@ const isEqual3 = isEqual([1, 2, 3], [1, 2, 3]); // true
 const isEqual4 = isEqual("1", "2"); // false
 const isEqual5 = isEqual({ a: 1}, { a: 2}); // false
 const isEqual6 = isEqual([1, 2, 3], [1, "2", 3]); // false
+```
+
+<br />
+
+### Date / RegExp
+```ts title="typescript"
+import { isEqual } from '@modern-kit/utils';
+
+isEqual(new Date('2024-01-01'), new Date('2024-01-01')); // true
+isEqual(new Date('2024-01-01'), new Date('2024-01-02')); // false
+
+isEqual(/abc/g, /abc/g); // true
+isEqual(/abc/g, /abc/i); // false
 ```

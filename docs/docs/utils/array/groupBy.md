@@ -42,6 +42,16 @@ function groupBy<T, K extends PropertyKey>(
 - [Object.groupBy - MDN](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy)
 <br />
 
+## Remarks
+
+:::caution 주의사항
+- 결과 객체는 프로토타입이 없는 객체(`Object.create(null)`)입니다. 그래서 `toString`, `constructor`, `__proto__` 같은 키도 안전하게 그룹화합니다.
+  - 네이티브 `Object.groupBy`도 프로토타입이 없는 객체를 반환합니다.
+- 결과 객체에서 `hasOwnProperty` 같은 `Object.prototype` 메서드를 직접 호출할 수 없습니다. 키를 확인할 때는 `Object.hasOwn(result, key)` 또는 `key in result`를 사용하세요.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"
