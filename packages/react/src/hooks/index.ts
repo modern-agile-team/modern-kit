@@ -22,6 +22,7 @@ export * from './useEventListener';
 export * from './useFileReader';
 export * from './useFocus';
 export * from './useForceUpdate';
+export * from './useFormattedInput';
 export * from './useGeolocation';
 export * from './useHistoryState';
 export * from './useHover';
