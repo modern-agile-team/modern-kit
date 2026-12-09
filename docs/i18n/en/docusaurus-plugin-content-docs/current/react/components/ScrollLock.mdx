@@ -1,0 +1,120 @@
+import { ScrollLock } from '@modern-kit/react';
+import { useRef, useState } from 'react';
+
+# ScrollLock
+
+A component that prevents scrolling of `<body>` or the `target` element while it is rendered.
+
+It wraps [useScrollLock](../hooks/useScrollLock) as a component. Place it inside UI that is rendered only while open, such as modals and bottom sheets. Inside an exit animation (such as `AnimatePresence`), the lock is kept until the animation ends and it leaves the screen.
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/components/ScrollLock/index.tsx)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+type ScrollLockTarget =
+  | RefObject<HTMLElement | null>
+  | (() => HTMLElement | null);
+
+interface ScrollLockProps {
+  enabled?: boolean;
+  target?: ScrollLockTarget;
+  children?: React.ReactNode;
+}
+
+function ScrollLock(props: ScrollLockProps): React.JSX.Element;
+```
+
+<br />
+
+### Props
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `enabled` | `boolean` | `true` | Whether to prevent scrolling |
+| `target` | `ScrollLockTarget` | - | Ref of the element to lock, or a function returning it. Locks `<body>` if omitted. |
+| `children` | `React.ReactNode` | - | Content to show while locked |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Renders `children` as is without a wrapping element.
+- The lock target, scrollbar compensation, and behavior with multiple locks are the same as [useScrollLock](../hooks/useScrollLock).
+:::
+
+<br />
+
+## Usage
+
+### Locking `<body>`
+
+```tsx title="typescript"
+import { ScrollLock } from '@modern-kit/react';
+
+const Example = ({ open }: { open: boolean }) => {
+  return (
+    open && (
+      <ScrollLock>
+        <Sheet />
+      </ScrollLock>
+    )
+  );
+};
+```
+
+<br />
+
+### Locking a specific element
+
+```tsx title="typescript"
+import { ScrollLock } from '@modern-kit/react';
+
+const Example = ({ open }: { open: boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  return (
+    <div ref={ref} style={{ overflowY: 'auto' }}>
+      {open && (
+        <ScrollLock target={ref}>
+          <Menu />
+        </ScrollLock>
+      )}
+    </div>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [enabled, setEnabled] = useState(false);
+  const ref = useRef(null);
+
+  const boxStyle = { width: '100%', height: '300px' };
+
+  return (
+    <div>
+      <button onClick={() => setEnabled((prev) => !prev)}>
+        {enabled ? 'Unlock scroll' : 'Lock scroll'}
+      </button>
+      {enabled && <ScrollLock target={ref} />}
+      <div ref={ref} style={{ width: '400px', maxHeight: '400px', overflowY: 'auto', marginTop: '8px' }}>
+        <div style={{ ...boxStyle, backgroundColor: 'red' }} />
+        <div style={{ ...boxStyle, backgroundColor: 'green' }} />
+        <div style={{ ...boxStyle, backgroundColor: 'blue' }} />
+      </div>
+    </div>
+  );
+};
+
+<Example />

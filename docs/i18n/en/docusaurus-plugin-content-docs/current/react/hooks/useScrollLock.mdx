@@ -1,14 +1,11 @@
 import { useScrollLock } from '@modern-kit/react';
+import { useRef, useState } from 'react';
 
 # useScrollLock
 
-A custom hook that can `lock` and `unlock` the scroll of a specific element.
+A custom hook that prevents scrolling of `<body>` or the `target` element while `enabled`.
 
-It can be used to lock the scroll of a background element (e.g., `document.body`) when a component such as a `Modal` is rendered.
-
-By default, it automatically locks the scroll of `document.body` on mount.
-
-On `unmount`, the target element's original `overflow` value is restored.
+Use it to block background scrolling while a `Modal` or `BottomSheet` is open. To use it as a component, see [ScrollLock](../components/ScrollLock).
 
 <br />
 
@@ -21,17 +18,18 @@ On `unmount`, the target element's original `overflow` value is restored.
 ## Interface
 
 ```ts title="typescript"
-interface UseScrollLockProps {
-  autoLock?: boolean;
+type ScrollLockTarget =
+  | RefObject<HTMLElement | null>
+  | (() => HTMLElement | null);
+
+interface UseScrollLockOptions {
+  enabled?: boolean;
+  target?: ScrollLockTarget;
 }
 
-const useScrollLock: <T extends HTMLElement>({
-  autoLock,
-}?: UseScrollLockProps) => {
-  ref: React.MutableRefObject<Nullable<T>>;
-  lock: () => void;
-  unlock: () => void;
-};
+function useScrollLock(options?: UseScrollLockOptions): void;
+
+const REMOVED_BODY_SCROLL_BAR_SIZE_VAR = '--removed-body-scroll-bar-size';
 ```
 
 <br />
@@ -40,29 +38,41 @@ const useScrollLock: <T extends HTMLElement>({
 
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `autoLock` | `boolean` | `true` | Whether to automatically lock scroll on mount |
+| `enabled` | `boolean` | `true` | Whether to prevent scrolling |
+| `target` | `ScrollLockTarget` | - | Ref of the element to lock, or a function returning it. Locks `<body>` if omitted. |
 
 <br />
 
-### Returns
+## Remarks
 
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| `ref` | `React.MutableRefObject<Nullable<T>>` | Ref to attach to the target element. If not attached, `document.body` is used as the target. |
-| `lock` | `() => void` | Function to lock scroll |
-| `unlock` | `() => void` | Function to unlock scroll |
+:::caution Caution
+- **Lock target**
+  - Locks the `target` element if given; otherwise, or if it is not rendered, locks `<body>`.
+  - A function `target` is called when locking, so querying the DOM (e.g. `document.querySelector`) is safe in SSR.
+  - The target is resolved when `enabled` becomes `true` (or on mount). It does not follow target changes or elements created later while locked.
+- **Scrollbar compensation**
+  - Adds right padding equal to the scrollbar width so the content does not shift when the scrollbar disappears.
+  - While locked, the scrollbar width is set on the target as the `REMOVED_BODY_SCROLL_BAR_SIZE_VAR` CSS variable. Use it to compensate elements the target's padding does not apply to, such as `position: fixed` elements.
+- **Overscroll**
+  - While locked, `overscroll-behavior: none` is applied to the target to prevent pull-to-refresh and page-wide bounce.
+- **Multiple locks**
+  - When the same target is locked from multiple places, the original style is restored when the last lock is released.
+- **Limitations**
+  - Only `overflow` is changed, so other scroll areas are not blocked.
+  - When locking `<body>`, screen scrolling is not blocked if `overflow` is set on `<html>`.
+:::
 
 <br />
 
 ## Usage
 
-### document.body
+### Locking `<body>`
 
 ```tsx title="typescript"
 import { useScrollLock } from '@modern-kit/react';
 
-const Example = () => {
-  useScrollLock(); // Set { autoLock: false } to prevent automatic locking.
+const Modal = ({ open }: { open: boolean }) => {
+  useScrollLock({ enabled: open });
 
   return <div>{/* ... */}</div>;
 };
@@ -70,33 +80,52 @@ const Example = () => {
 
 <br />
 
-### Specific element
+### Locking a specific element (ref)
 
 ```tsx title="typescript"
 import { useScrollLock } from '@modern-kit/react';
 
-const Example = () => {
-  const { ref, lock, unlock } = useScrollLock<HTMLDivElement>({ autoLock: false });
+const Example = ({ open }: { open: boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
 
-  const wrapperStyle = {
-    width: '400px',
-    maxHeight: '600px',
-    overflowY: 'scroll',
-  };
-  const boxStyle = {
-    width: '100%',
-    maxHeight: '500px',
-  };
+  useScrollLock({ enabled: open, target: ref });
+
+  return <div ref={ref} style={{ overflowY: 'auto' }}>{/* ... */}</div>;
+};
+```
+
+<br />
+
+### Locking a specific element (selector)
+
+```tsx title="typescript"
+import { useScrollLock } from '@modern-kit/react';
+
+const Sheet = ({ open }: { open: boolean }) => {
+  useScrollLock({
+    enabled: open,
+    target: () => document.querySelector<HTMLElement>('#main'),
+  });
+
+  return <div>{/* ... */}</div>;
+};
+```
+
+<br />
+
+### Compensating `position: fixed` elements
+
+```tsx title="typescript"
+import { REMOVED_BODY_SCROLL_BAR_SIZE_VAR } from '@modern-kit/react';
+
+const Header = () => {
   return (
-    <div>
-      <button onClick={lock}>Lock Scroll</button>
-      <button onClick={unlock}>Unlock Scroll</button>
-      <div ref={ref} style={wrapperStyle}>
-        <div style={{ ...boxStyle, backgroundColor: 'red' }} />
-        <div style={{ ...boxStyle, backgroundColor: 'green' }} />
-        <div style={{ ...boxStyle, backgroundColor: 'blue' }} />
-      </div>
-    </div>
+    <header
+      style={{
+        position: 'fixed',
+        paddingRight: `var(${REMOVED_BODY_SCROLL_BAR_SIZE_VAR}, 0px)`,
+      }}
+    />
   );
 };
 ```
@@ -106,23 +135,19 @@ const Example = () => {
 ### Example
 
 export const Example = () => {
-  const { ref, lock, unlock } = useScrollLock({ autoLock: true });
-  const wrapperStyle = {
-    width: '400px',
-    maxHeight: '600px',
-    overflowY: 'scroll',
-  };
-  const boxStyle = {
-    width: '100%',
-    height: '500px',
-  };
+  const [enabled, setEnabled] = useState(false);
+  const ref = useRef(null);
+
+  useScrollLock({ enabled, target: ref });
+
+  const boxStyle = { width: '100%', height: '300px' };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', border: '1px solid #e0e0e0', borderRadius: '8px' }}>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button onClick={lock}>Lock Scroll</button>
-        <button onClick={unlock}>Unlock Scroll</button>
-      </div>
-      <div ref={ref} style={wrapperStyle}>
+    <div>
+      <button onClick={() => setEnabled((prev) => !prev)}>
+        {enabled ? 'Unlock scroll' : 'Lock scroll'}
+      </button>
+      <div ref={ref} style={{ width: '400px', maxHeight: '400px', overflowY: 'auto', marginTop: '8px' }}>
         <div style={{ ...boxStyle, backgroundColor: 'red' }} />
         <div style={{ ...boxStyle, backgroundColor: 'green' }} />
         <div style={{ ...boxStyle, backgroundColor: 'blue' }} />

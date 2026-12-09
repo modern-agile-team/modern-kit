@@ -1,0 +1,120 @@
+import { ScrollLock } from '@modern-kit/react';
+import { useRef, useState } from 'react';
+
+# ScrollLock
+
+렌더링돼 있는 동안 `<body>` 또는 `target` 요소의 스크롤을 막는 컴포넌트입니다.
+
+[useScrollLock](../hooks/useScrollLock)을 컴포넌트로 감싼 것으로, 모달·바텀시트처럼 열려 있는 동안만 렌더링되는 UI 안에 둡니다. 닫힘 애니메이션(`AnimatePresence` 등) 안에 두면 애니메이션이 끝나 화면에서 빠질 때까지 잠금이 유지됩니다.
+
+<br />
+
+## Code
+
+[🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/components/ScrollLock/index.tsx)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+type ScrollLockTarget =
+  | RefObject<HTMLElement | null>
+  | (() => HTMLElement | null);
+
+interface ScrollLockProps {
+  enabled?: boolean;
+  target?: ScrollLockTarget;
+  children?: React.ReactNode;
+}
+
+function ScrollLock(props: ScrollLockProps): React.JSX.Element;
+```
+
+<br />
+
+### Props
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `enabled` | `boolean` | `true` | 스크롤을 막을지 여부 |
+| `target` | `ScrollLockTarget` | - | 잠글 요소의 ref 또는 요소를 돌려주는 함수. 없으면 `<body>`를 잠급니다. |
+| `children` | `React.ReactNode` | - | 잠금 동안 보여줄 내용 |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- 감싸는 요소를 만들지 않고 `children`을 그대로 렌더링합니다.
+- 잠그는 대상, 스크롤바 보정, 여러 곳에서 동시에 잠글 때의 동작은 [useScrollLock](../hooks/useScrollLock)과 같습니다.
+:::
+
+<br />
+
+## Usage
+
+### `<body>` 잠금
+
+```tsx title="typescript"
+import { ScrollLock } from '@modern-kit/react';
+
+const Example = ({ open }: { open: boolean }) => {
+  return (
+    open && (
+      <ScrollLock>
+        <Sheet />
+      </ScrollLock>
+    )
+  );
+};
+```
+
+<br />
+
+### 특정 요소 잠금
+
+```tsx title="typescript"
+import { ScrollLock } from '@modern-kit/react';
+
+const Example = ({ open }: { open: boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  return (
+    <div ref={ref} style={{ overflowY: 'auto' }}>
+      {open && (
+        <ScrollLock target={ref}>
+          <Menu />
+        </ScrollLock>
+      )}
+    </div>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const [enabled, setEnabled] = useState(false);
+  const ref = useRef(null);
+
+  const boxStyle = { width: '100%', height: '300px' };
+
+  return (
+    <div>
+      <button onClick={() => setEnabled((prev) => !prev)}>
+        {enabled ? '스크롤 잠금 해제' : '스크롤 잠금'}
+      </button>
+      {enabled && <ScrollLock target={ref} />}
+      <div ref={ref} style={{ width: '400px', maxHeight: '400px', overflowY: 'auto', marginTop: '8px' }}>
+        <div style={{ ...boxStyle, backgroundColor: 'red' }} />
+        <div style={{ ...boxStyle, backgroundColor: 'green' }} />
+        <div style={{ ...boxStyle, backgroundColor: 'blue' }} />
+      </div>
+    </div>
+  );
+};
+
+<Example />

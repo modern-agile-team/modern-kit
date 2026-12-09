@@ -1,14 +1,11 @@
 import { useScrollLock } from '@modern-kit/react';
+import { useRef, useState } from 'react';
 
 # useScrollLock
 
-특정 요소의 스크롤을 `lock`, `unlock` 할 수 있는 커스텀 훅입니다.
+`enabled`인 동안 `<body>` 또는 `target` 요소의 스크롤을 막는 커스텀 훅입니다.
 
-`Modal`과 같은 컴포넌트가 렌더링 됐을 때, 배경 요소(`ex. document.body`)의 스크롤을 잠글 때 활용될 수 있습니다.
-
-기본적으로 `document.body`을 대상으로 mount 시에 자동으로 스크롤을 잠급니다.
-
-`unmount` 시에는 타겟 요소의 원래 `overflow` 값으로 다시 돌려놓습니다.
+`Modal`, `BottomSheet`처럼 열려 있는 동안 배경 스크롤을 막아야 할 때 활용할 수 있습니다. 컴포넌트로 사용하려면 [ScrollLock](../components/ScrollLock)을 참고하세요.
 
 <br />
 
@@ -21,17 +18,18 @@ import { useScrollLock } from '@modern-kit/react';
 ## Interface
 
 ```ts title="typescript"
-interface UseScrollLockProps {
-  autoLock?: boolean;
+type ScrollLockTarget =
+  | RefObject<HTMLElement | null>
+  | (() => HTMLElement | null);
+
+interface UseScrollLockOptions {
+  enabled?: boolean;
+  target?: ScrollLockTarget;
 }
 
-const useScrollLock: <T extends HTMLElement>({
-  autoLock,
-}?: UseScrollLockProps) => {
-  ref: React.MutableRefObject<Nullable<T>>;
-  lock: () => void;
-  unlock: () => void;
-};
+function useScrollLock(options?: UseScrollLockOptions): void;
+
+const REMOVED_BODY_SCROLL_BAR_SIZE_VAR = '--removed-body-scroll-bar-size';
 ```
 
 <br />
@@ -40,29 +38,41 @@ const useScrollLock: <T extends HTMLElement>({
 
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `autoLock` | `boolean` | `true` | 마운트 시 자동으로 스크롤을 잠글지 여부 |
+| `enabled` | `boolean` | `true` | 스크롤을 막을지 여부 |
+| `target` | `ScrollLockTarget` | - | 잠글 요소의 ref 또는 요소를 돌려주는 함수. 없으면 `<body>`를 잠급니다. |
 
 <br />
 
-### Returns
+## Remarks
 
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| `ref` | `React.MutableRefObject<Nullable<T>>` | 스크롤을 잠글 대상 요소에 연결할 ref. 연결하지 않으면 `document.body`가 대상이 됩니다. |
-| `lock` | `() => void` | 스크롤을 잠그는 함수 |
-| `unlock` | `() => void` | 스크롤 잠금을 해제하는 함수 |
+:::caution 주의사항
+- **잠그는 대상**
+  - `target`을 주면 그 요소를, 없거나 렌더링돼 있지 않으면 `<body>`를 잠급니다.
+  - `target`에 함수를 주면 잠글 때 호출하므로 `document.querySelector`처럼 DOM을 조회해도 SSR에서 안전합니다.
+  - 대상은 `enabled`가 `true`가 될 때(또는 마운트될 때) 정합니다. 잠근 동안 대상 요소가 바뀌거나 나중에 생겨도 따라가지 않습니다.
+- **스크롤바 보정**
+  - 스크롤바가 사라지며 내용이 옆으로 밀리지 않도록, 스크롤바 너비만큼 대상에 오른쪽 여백을 더합니다.
+  - 잠근 동안 대상에 스크롤바 너비를 `REMOVED_BODY_SCROLL_BAR_SIZE_VAR` CSS 변수로 넣습니다. `position: fixed` 요소처럼 대상의 여백이 적용되지 않는 요소는 이 변수로 보정합니다.
+- **넘친 스크롤**
+  - 잠근 동안 대상에 `overscroll-behavior: none`을 적용해, 당겨서 새로고침이나 페이지 전체 바운스가 생기지 않게 합니다.
+- **여러 곳에서 잠글 때**
+  - 같은 대상을 여러 곳에서 잠그면, 마지막 잠금이 풀릴 때 원래 스타일로 되돌립니다.
+- **한계**
+  - `overflow`만 바꾸므로 대상이 아닌 다른 스크롤 영역은 막지 않습니다.
+  - `<body>`를 잠글 때 `<html>`에 `overflow`가 지정돼 있으면 화면 스크롤이 막히지 않습니다.
+:::
 
 <br />
 
 ## Usage
 
-### document.body
+### `<body>` 잠금
 
 ```tsx title="typescript"
 import { useScrollLock } from '@modern-kit/react';
 
-const Example = () => {
-  useScrollLock(); // 자동으로 잠그지 않으려면 { autoLock: false }로 셋팅하세요.
+const Modal = ({ open }: { open: boolean }) => {
+  useScrollLock({ enabled: open });
 
   return <div>{/* ... */}</div>;
 };
@@ -70,33 +80,52 @@ const Example = () => {
 
 <br />
 
-### Specific element
+### 특정 요소 잠금 (ref)
 
 ```tsx title="typescript"
 import { useScrollLock } from '@modern-kit/react';
 
-const Example = () => {
-  const { ref, lock, unlock } = useScrollLock<HTMLDivElement>({ autoLock: false });
+const Example = ({ open }: { open: boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
 
-  const wrapperStyle = {
-    width: '400px',
-    maxHeight: '600px',
-    overflowY: 'scroll',
-  };
-  const boxStyle = {
-    width: '100%',
-    maxHeight: '500px',
-  };
+  useScrollLock({ enabled: open, target: ref });
+
+  return <div ref={ref} style={{ overflowY: 'auto' }}>{/* ... */}</div>;
+};
+```
+
+<br />
+
+### 특정 요소 잠금 (선택자)
+
+```tsx title="typescript"
+import { useScrollLock } from '@modern-kit/react';
+
+const Sheet = ({ open }: { open: boolean }) => {
+  useScrollLock({
+    enabled: open,
+    target: () => document.querySelector<HTMLElement>('#main'),
+  });
+
+  return <div>{/* ... */}</div>;
+};
+```
+
+<br />
+
+### `position: fixed` 요소 보정
+
+```tsx title="typescript"
+import { REMOVED_BODY_SCROLL_BAR_SIZE_VAR } from '@modern-kit/react';
+
+const Header = () => {
   return (
-    <div>
-      <button onClick={lock}>스크롤 잠금</button>
-      <button onClick={unlock}>스크롤 잠금 해제</button>
-      <div ref={ref} style={wrapperStyle}>
-        <div style={{ ...boxStyle, backgroundColor: 'red' }} />
-        <div style={{ ...boxStyle, backgroundColor: 'green' }} />
-        <div style={{ ...boxStyle, backgroundColor: 'blue' }} />
-      </div>
-    </div>
+    <header
+      style={{
+        position: 'fixed',
+        paddingRight: `var(${REMOVED_BODY_SCROLL_BAR_SIZE_VAR}, 0px)`,
+      }}
+    />
   );
 };
 ```
@@ -106,21 +135,19 @@ const Example = () => {
 ### Example
 
 export const Example = () => {
-  const { ref, lock, unlock } = useScrollLock({ autoLock: true });
-  const wrapperStyle = {
-    width: '400px',
-    maxHeight: '600px',
-    overflowY: 'scroll',
-  };
-  const boxStyle = {
-    width: '100%',
-    height: '500px',
-  };
+  const [enabled, setEnabled] = useState(false);
+  const ref = useRef(null);
+
+  useScrollLock({ enabled, target: ref });
+
+  const boxStyle = { width: '100%', height: '300px' };
+
   return (
     <div>
-      <button onClick={lock}>스크롤 잠금</button>
-      <button onClick={unlock}>스크롤 잠금 해제</button>
-      <div ref={ref} style={wrapperStyle}>
+      <button onClick={() => setEnabled((prev) => !prev)}>
+        {enabled ? '스크롤 잠금 해제' : '스크롤 잠금'}
+      </button>
+      <div ref={ref} style={{ width: '400px', maxHeight: '400px', overflowY: 'auto', marginTop: '8px' }}>
         <div style={{ ...boxStyle, backgroundColor: 'red' }} />
         <div style={{ ...boxStyle, backgroundColor: 'green' }} />
         <div style={{ ...boxStyle, backgroundColor: 'blue' }} />

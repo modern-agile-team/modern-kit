@@ -12,6 +12,7 @@ export * from './Iterator';
 export * from './LazyImage';
 export * from './OutsidePointerDownHandler';
 export * from './Portal';
+export * from './ScrollLock';
 export * from './SeparatedIterator';
 export * from './Slot';
 export * from './When';
