@@ -16,8 +16,9 @@ interface UseControllableStateOptions<T> {
  * 해당 훅이 반환하는 setValue 함수를 통해 value를 변경할 수 있습니다.
  *
  * @template T - 상태의 타입입니다.
- * @param {T} params.value - 제어된 상태의 값입니다.
- * @param {T} params.defaultValue - 비제어된 상태의 초기값입니다.
+ * @param {UseControllableStateOptions<T>} options - 훅 옵션
+ * @param {T} [options.value] - 제어된 상태의 값입니다. 지정하면 controlled mode로 동작합니다.
+ * @param {T} options.defaultValue - 비제어된 상태의 초기값입니다.
  * @returns {UseControllableStateReturn<T>} value와 setValue 함수를 반환합니다.
  *
  * @example

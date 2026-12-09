@@ -7,7 +7,7 @@ If no `comparator` is provided, the `isEqual` function from `@modern-kit/utils` 
 
 Whenever the given value changes, the hook compares the previous state with the new value using the comparator, and only updates the state when they are determined to be different.
 
-This prevents unnecessary state updates.
+This prevents unnecessary state updates. A changed value is returned in the same render, without an extra render.
 
 <br />
 
