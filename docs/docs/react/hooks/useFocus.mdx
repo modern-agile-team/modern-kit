@@ -14,13 +14,13 @@ import { useFocus } from '@modern-kit/react';
 ## Interface
 ```ts title="typescript"
 
-interface UseFocusProps {
+interface UseFocusOptions {
   onFocus?: (event: FocusEvent) => void;
   onBlur?: (event: FocusEvent) => void;
 }
 
 interface UseFocusReturnType<T extends HTMLElement> {
-  ref: React.RefObject<T | null>;
+  ref: React.RefCallback<T>;
   isFocus: boolean;
   setFocus: () => void;
 }
@@ -28,7 +28,7 @@ interface UseFocusReturnType<T extends HTMLElement> {
 function useFocus<T extends HTMLElement>({
   onFocus,
   onBlur,
-}: UseFocusProps = {}): UseFocusReturnType<T>
+}: UseFocusOptions = {}): UseFocusReturnType<T>
 ```
 
 <br />
@@ -46,9 +46,19 @@ function useFocus<T extends HTMLElement>({
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `ref` | `React.RefObject<T \| null>` | 대상 요소에 연결할 ref |
+| `ref` | `React.RefCallback<T>` | 대상 요소에 연결할 callback ref |
 | `isFocus` | `boolean` | 대상 요소가 현재 포커스 상태인지 여부 |
 | `setFocus` | `() => void` | 대상 요소에 프로그래매틱하게 포커스를 부여하는 함수 |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- `ref`는 `RefObject`가 아닌 callback ref입니다. `ref.current`로 요소에 접근할 수 없습니다.
+- 요소가 연결될 때 이미 포커스되어 있으면(`autoFocus` 등) `isFocus`를 `true`로 시작합니다.
+- 포커스 중에 요소가 DOM에서 빠지면 `isFocus`를 `false`로 되돌립니다.
+:::
 
 <br />
 

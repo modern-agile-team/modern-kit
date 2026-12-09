@@ -3,7 +3,9 @@ import { useState } from 'react'
 
 # useHover
 
-A custom hook that returns the hover state of a target component and allows defining actions for mouse enter and mouse leave events.
+A custom hook that returns the hover state of an element and registers callbacks to run when hover starts or ends.
+
+It uses `pointer` events and, by default, treats only mouse and pen input as hover. Turn on `enableTouch` to treat touch input as hover as well.
 
 <br />
 
@@ -14,13 +16,20 @@ A custom hook that returns the hover state of a target component and allows defi
 
 ## Interface
 ```ts title="typescript"
-const useHover: <T extends HTMLElement>({
-  onEnter?: (event: MouseEvent) => void,
-  onLeave?: (event: MouseEvent) => void,
-}) => {
-  ref: React.RefObject<T | null>,
-  isHovered: boolean
+interface UseHoverOptions {
+  onEnter?: (event: PointerEvent) => void;
+  onLeave?: (event: PointerEvent) => void;
+  enableTouch?: boolean;
 }
+
+interface UseHoverReturnType<T extends HTMLElement> {
+  ref: React.RefCallback<T>;
+  isHovered: boolean;
+}
+
+function useHover<T extends HTMLElement>(
+  options?: UseHoverOptions
+): UseHoverReturnType<T>;
 ```
 
 <br />
@@ -29,8 +38,9 @@ const useHover: <T extends HTMLElement>({
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
-| `onEnter` | `(event: MouseEvent) => void` | - | Callback invoked when the mouse enters the element |
-| `onLeave` | `(event: MouseEvent) => void` | - | Callback invoked when the mouse leaves the element |
+| `onEnter` | `(event: PointerEvent) => void` | - | Callback invoked when the element becomes hovered |
+| `onLeave` | `(event: PointerEvent) => void` | - | Callback invoked when the hover state ends |
+| `enableTouch` | `boolean` | `false` | Whether to treat touch input as hover |
 
 <br />
 
@@ -38,8 +48,22 @@ const useHover: <T extends HTMLElement>({
 
 | Name | Type | Description |
 |------|------|-------------|
-| `ref` | `React.RefObject<T \| null>` | Ref to attach to the target element |
-| `isHovered` | `boolean` | Whether the mouse is currently over the element |
+| `ref` | `React.RefCallback<T>` | Callback ref to attach to the target element |
+| `isHovered` | `boolean` | Whether the element is currently hovered |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- `ref` is a callback ref, not a `RefObject`. You cannot access the element through `ref.current`.
+- Touch has no hover, so only mouse and pen input are handled by default.
+- With `enableTouch`, tapping the element makes it hovered, and pressing outside the element ends it.
+  - Tapping the element again keeps the hover state.
+  - Touches that turn into a scroll do not start hover.
+- Only the inside of the ref element is the hover area. Put content shown while hovered inside the ref element so that moving to or pressing it does not end the hover.
+- If the element is removed from the DOM while hovered, `isHovered` is reset to `false`. `onLeave` is not called in this case.
+:::
 
 <br />
 
@@ -69,6 +93,29 @@ const Example = () => {
   );
 };
 ```
+
+<br />
+
+### Handling touch input
+
+With `enableTouch`, a tap makes the element hovered. Put the link inside the ref element so that pressing the link does not end the hover.
+
+```tsx title="typescript"
+import { useHover } from '@modern-kit/react';
+
+const Example = () => {
+  const { ref, isHovered } = useHover<HTMLDivElement>({ enableTouch: true });
+
+  return (
+    <div ref={ref}>
+      <button>Help</button>
+      {isHovered && <a href="/help">Learn more</a>}
+    </div>
+  );
+};
+```
+
+<br />
 
 ## Example
 
