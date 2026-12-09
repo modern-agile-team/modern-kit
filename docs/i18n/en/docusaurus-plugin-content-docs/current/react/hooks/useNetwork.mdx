@@ -4,7 +4,7 @@ import { useNetwork } from '@modern-kit/react';
 
 A custom hook that subscribes to the browser's network connection status using `useSyncExternalStore` and returns whether the device is online.
 
-You can provide `onlineCallback` and `offlineCallback` to invoke custom functions when the network status changes.
+You can provide `onlineAction` and `offlineAction` to invoke custom functions when the network status changes.
 
 <br />
 
@@ -17,14 +17,12 @@ You can provide `onlineCallback` and `offlineCallback` to invoke custom function
 ## Interface
 
 ```ts title="typescript"
-interface UseNetworkProps {
-  onlineCallback?: (event: Event) => void;
-  offlineCallback?: (event: Event) => void;
+interface UseNetworkOptions {
+  onlineAction?: (event: Event) => void;
+  offlineAction?: (event: Event) => void;
 }
 
-const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
-  isOnline: boolean;
-};
+function useNetwork(options?: UseNetworkOptions): boolean;
 ```
 
 <br />
@@ -33,8 +31,8 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `onlineCallback` | `(event: Event) => void` | `-` | Callback invoked when the network transitions to an online state |
-| `offlineCallback` | `(event: Event) => void` | `-` | Callback invoked when the network transitions to an offline state |
+| `onlineAction` | `(event: Event) => void` | `-` | Callback invoked when the network transitions to an online state |
+| `offlineAction` | `(event: Event) => void` | `-` | Callback invoked when the network transitions to an offline state |
 
 <br />
 
@@ -42,11 +40,18 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `isOnline` | `boolean` | Whether the network is currently online |
+| - | `boolean` | Whether the network is currently online |
 
 <br />
 
 ## Remarks
+
+:::caution Caution
+- Follows the browser's `navigator.onLine` value. Even when it is `true`, an actual internet connection is not guaranteed (for example, when connected only to a router).
+- Returns `true` during server rendering and hydration, then switches to the actual status once hydration is complete.
+:::
+
+<br />
 
 :::tip References
 
@@ -63,11 +68,11 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 import { useNetwork } from '@modern-kit/react';
 
 const Example = () => {
-  const { isOnline } = useNetwork({
-    onlineCallback: () => {
+  const isOnline = useNetwork({
+    onlineAction: () => {
       alert('online');
     },
-    offlineCallback: () => {
+    offlineAction: () => {
       alert('offline');
     },
   });
@@ -86,11 +91,11 @@ const Example = () => {
 ### Example
 
 export const Example = () => {
-  const { isOnline } = useNetwork({
-    onlineCallback: () => {
+  const isOnline = useNetwork({
+    onlineAction: () => {
       alert('online');
     },
-    offlineCallback: () => {
+    offlineAction: () => {
       alert('offline');
     },
   });

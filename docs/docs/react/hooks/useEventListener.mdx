@@ -20,7 +20,8 @@ type EventListenerAvailableElement =
   | Document
   | HTMLElement
   | SVGElement
-  | MediaQueryList;
+  | MediaQueryList
+  | VisualViewport;
 
 type TargetElement<T extends EventListenerAvailableElement> =
   | T
@@ -48,6 +49,14 @@ function useEventListener<K extends keyof MediaQueryListEventMap>(
   element: MediaQueryList | null,
   type: K,
   listener: (event: MediaQueryListEventMap[K]) => void,
+  options?: boolean | AddEventListenerOptions
+): void;
+
+// VisualViewport 이벤트 기반 useEventListener 인터페이스
+function useEventListener<K extends keyof VisualViewportEventMap>(
+  element: VisualViewport | null,
+  type: K,
+  listener: (event: VisualViewportEventMap[K]) => void,
   options?: boolean | AddEventListenerOptions
 ): void;
 
@@ -80,7 +89,7 @@ function useEventListener<
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `element` | `TargetElement<T> \| Window \| Document \| MediaQueryList \| null` | 이벤트 리스너를 추가할 대상 요소 또는 ref |
+| `element` | `TargetElement<T> \| Window \| Document \| MediaQueryList \| VisualViewport \| null` | 이벤트 리스너를 추가할 대상 요소 또는 ref |
 | `type` | `string` | 수신할 이벤트 유형 |
 | `listener` | `(event: Event) => void` | 이벤트 발생 시 호출될 콜백 함수 |
 | `options` | `boolean \| AddEventListenerOptions` | 이벤트 리스너 옵션 |

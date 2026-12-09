@@ -1,8 +1,8 @@
 import { noop } from '@modern-kit/utils';
-import { usePreservedCallback } from '../usePreservedCallback';
 import { useSyncExternalStore } from 'react';
+import { useEventListener } from '../useEventListener';
 
-interface UseNetworkProps {
+interface UseNetworkOptions {
   onlineAction?: (event: Event) => void;
   offlineAction?: (event: Event) => void;
 }
@@ -18,41 +18,30 @@ const getServerSnapshot = () => {
   return true;
 };
 
-const subscribe = (
-  onStoreChange: () => void,
-  onlineAction: (event: Event) => void,
-  offlineAction: (event: Event) => void
-) => {
-  const handleOnlineCallback = (event: Event) => {
-    onlineAction(event);
-    return onStoreChange();
-  };
-
-  const handleOfflineCallback = (event: Event) => {
-    offlineAction(event);
-    return onStoreChange();
-  };
-
-  window.addEventListener('online', handleOnlineCallback);
-  window.addEventListener('offline', handleOfflineCallback);
+const subscribe = (onStoreChange: () => void) => {
+  window.addEventListener('online', onStoreChange);
+  window.addEventListener('offline', onStoreChange);
 
   return () => {
-    window.removeEventListener('online', handleOnlineCallback);
-    window.removeEventListener('offline', handleOfflineCallback);
+    window.removeEventListener('online', onStoreChange);
+    window.removeEventListener('offline', onStoreChange);
   };
 };
 
 /**
- * @description 네트워크 상태 변화를 감지하고, 현재 온라인 상태를 나타내는 `isOnline` 값을 반환합니다.
- * 또한, 네트워크 상태가 온라인 또는 오프라인으로 변경될 때 실행될 콜백 함수를 전달할 수 있습니다.
+ * @description 브라우저의 온라인 상태를 반환하고, 온라인 · 오프라인으로 바뀔 때 실행할 콜백을 등록하는 훅입니다.
+ *
+ * @remarks
+ * - 브라우저의 `navigator.onLine` 값을 따릅니다. `true` 여도 인터넷에 실제로 연결됐다는 보장은 없습니다. (공유기에만 연결된 경우 등)
+ * - 서버 렌더링과 하이드레이션 중에는 `true` 를 반환하고, 하이드레이션이 끝나면 실제 상태로 바뀝니다.
  *
  * @see https://react.dev/reference/react/useSyncExternalStore#subscribing-to-a-browser-api
  *
- * @param {UseNetworkProps} props - 네트워크 상태 변경 시 호출될 콜백 함수 설정을 위한 객체입니다.
- * @param {(event: Event) => void} [props.onlineAction] - 네트워크가 온라인 상태로 변경될 때 호출되는 콜백 함수입니다.
- * @param {(event: Event) => void} [props.offlineAction] - 네트워크가 오프라인 상태로 변경될 때 호출되는 콜백 함수입니다.
+ * @param {UseNetworkOptions} [options] - 상태가 바뀔 때 호출할 콜백입니다.
+ * @param {(event: Event) => void} [options.onlineAction] - 온라인으로 바뀔 때 호출되는 함수입니다.
+ * @param {(event: Event) => void} [options.offlineAction] - 오프라인으로 바뀔 때 호출되는 함수입니다.
  *
- * @returns {boolean} 현재 네트워크가 온라인 상태인지 여부를 나타냅니다.
+ * @returns {boolean} 현재 온라인 상태인지 여부입니다.
  *
  * @example
  * const isOnline = useNetwork({
@@ -63,16 +52,17 @@ const subscribe = (
 export function useNetwork({
   onlineAction = noop,
   offlineAction = noop,
-}: UseNetworkProps = {}): boolean {
-  const preservedSubscribe = usePreservedCallback((onStoreChange: () => void) =>
-    subscribe(onStoreChange, onlineAction, offlineAction)
-  );
-
+}: UseNetworkOptions = {}): boolean {
   const isOnline = useSyncExternalStore(
-    preservedSubscribe,
+    subscribe,
     getSnapshot,
     getServerSnapshot
   );
+
+  const windowElement = typeof window !== 'undefined' ? window : null;
+
+  useEventListener(windowElement, 'online', onlineAction);
+  useEventListener(windowElement, 'offline', offlineAction);
 
   return isOnline;
 }
