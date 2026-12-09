@@ -30,8 +30,8 @@ function useClipboard(): {
   readData: string | ClipboardItems | null;
   readText: () => Promise<boolean>;
   readContents: () => Promise<boolean>;
-  copyText: (value: string) => Promise<boolean>;
-  copyImage: (src: string, options?: { toText: boolean }) => Promise<boolean>;
+  copyText: (value: string | Promise<string>) => Promise<boolean>;
+  copyImage: (src: string | Promise<string>) => Promise<boolean>;
 };
 ```
 
@@ -43,8 +43,8 @@ function useClipboard(): {
 | --- | --- | --- |
 | `copiedData` | `string \| Blob \| null` | The most recently copied data in the clipboard. |
 | `readData` | `string \| ClipboardItems \| null` | Data read from the clipboard. |
-| `copyText` | `(value: string) => Promise<boolean>` | Copies the given text to the clipboard. Returns whether the operation succeeded. |
-| `copyImage` | `(src: string, options?: { toText: boolean }) => Promise<boolean>` | Copies the given image URL to the clipboard. Returns whether the operation succeeded. |
+| `copyText` | `(value: string \| Promise<string>) => Promise<boolean>` | Copies the given text to the clipboard. Also accepts a Promise that returns text. Returns whether the operation succeeded. |
+| `copyImage` | `(src: string \| Promise<string>) => Promise<boolean>` | Copies the given image URL to the clipboard. Also accepts a Promise that returns a URL. Returns whether the operation succeeded. |
 | `readText` | `() => Promise<boolean>` | Reads text data stored in the clipboard. Returns whether the operation succeeded. |
 | `readContents` | `() => Promise<boolean>` | Reads various content types (text, HTML, images, etc.) from the clipboard. Returns whether the operation succeeded. |
 

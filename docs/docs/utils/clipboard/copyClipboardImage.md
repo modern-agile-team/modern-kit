@@ -2,45 +2,48 @@
 
 인자로 넘겨준 이미지 소스를 통해 이미지를 읽어 `Clipboard`에 저장하는 함수입니다.
 
-`navigator.clipboard.write`는 일부 브라우저에서 지원하지 않습니다. `write`가 지원하지 않을 경우 [clipboardTextCopy](https://modern-agile-team.github.io/modern-kit/docs/utils/clipboard/clipboardTextCopy)가 호출 됩니다.
+Clipboard API의 `write()`는 `text/plain`, `text/html`, `image/png` 포맷만을 지원하므로, `copyClipboardImage`는 이미지를 `png`로 변환한 뒤 클립보드에 저장합니다. 복사할 이미지로 URL을 반환하는 `Promise`도 넘길 수 있습니다.
 
-Chrome 환경에서 Clipboard API의 `write()` 함수는 `text/plain`, `text/html`, `image/png` 포맷만을 지원합니다. 따라서, `jp(e)g`, `webp`와 같은 이미지 포맷은 일반적으로 클립보드에 복사할 수 없습니다.
-
-- **[Chromium - ClipboardWriter::IsValidType](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/modules/clipboard/clipboard_writer.cc;l=304;drc=e882b8e4a8272f65cb14c608d3d2bc4f0512aa20)**
-
-`copyClipboardImage`는 앞서 말한 `write()` 함수에서 지원하지 않는 이미지 포맷들을 `png`로 자동 변환 후 클립보드에 저장합니다.
-
-<br />
-
-이미지 타입이 `image/svg+xml`처럼 `소스 코드`를 복사해서 활용할 수 있는 케이스의 경우 `toText` 옵션을 옵셔널로 제공합니다. `toText`가 `true`일 경우 **[clipboardTextCopy](https://modern-agile-team.github.io/modern-kit/docs/utils/clipboard/clipboardTextCopy)** 가 호출됩니다.
-
-- 아래 예제를 참고해주세요.
+- [Chromium - ClipboardWriter::IsValidType](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/modules/clipboard/clipboard_writer.cc;l=304;drc=e882b8e4a8272f65cb14c608d3d2bc4f0512aa20)
 
 <br />
 
 ## Code
-
 [🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/utils/src/clipboard/copyClipboardImage/index.ts)
 
 <br />
 
 ## Interface
-
 ```ts title="typescript"
+// 1. 기본 (실패 시 에러)
 function copyClipboardImage(
-  src: string,
-  options?: {
-    toText: boolean;
-  }
-): Promise<Blob | string>;
+  src: string | Promise<string>,
+  options?: { throwOnError?: true }
+): Promise<Blob>;
+
+// 2. throwOnError: false (실패 시 null)
+function copyClipboardImage(
+  src: string | Promise<string>,
+  options: { throwOnError?: boolean }
+): Promise<Blob | null>;
 ```
 
 <br />
 
+## Remarks
+
+:::caution 주의사항
+- `navigator.clipboard`는 https(`localhost` 포함)에서만 제공됩니다. http 환경이나 `clipboard.write`를 지원하지 않는 브라우저에서는 복사할 수 없으며 에러를 던집니다.
+- 최신 Safari(iOS 웹뷰 포함)는 클릭 등 사용자 동작 후 짧은 시간(테스트 시 5초 미만) 안에 호출한 복사만 허용하며, 구버전은 `await` 한 번에도 거부합니다.
+  - 안전하게 복사하려면 호출 전에 `await` 하지 말고, 비동기로 얻는 값은 Promise 그대로 넘기세요.
+  - Promise 값을 기다리는 동안 다른 값을 복사하면, 대기 중인 복사는 실패합니다. (브라우저 공통)
+- 실패하면 `클립보드에 복사하는데 실패했습니다. message: ...` 형식의 에러를 던지며, 원본 에러(`NotAllowedError` 등)는 `error.cause`에 담깁니다. `throwOnError: false`를 넘기면 에러 대신 `null`을 반환합니다.
+:::
+
+<br />
+
 ## Usage
-
 ### 기본 사용법
-
 ```ts title="typescript"
 import { copyClipboardImage } from '@modern-kit/utils';
 import img from './assets/react.png';
@@ -51,25 +54,25 @@ const result = await copyClipboardImage(img); // result: Blob
 
 <br />
 
-### toText 옵션 사용
-
+### Promise 값 복사
 ```ts title="typescript"
 import { copyClipboardImage } from '@modern-kit/utils';
-import svg from './assets/react.svg';
 
-const result = await copyClipboardImage(svg, { toText: true }); // result type: string
+// ✅ 비동기로 얻는 URL 은 Promise 를 그대로 넘겨주세요.
+await copyClipboardImage(fetchImageUrl());
+```
 
-/* Clipboard 복사 결과: text()
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -10.23174 23 20.46348">
-    <title>React Logo</title>
-    <circle cx="0" cy="0" r="2.05" fill="#61dafb"/>
-    <g stroke="#61dafb" stroke-width="1" fill="none">
-      <ellipse rx="11" ry="4.2"/>
-      <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
-      <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
-    </g>
-  </svg>
-*/
+<br />
+
+### throwOnError
+```ts title="typescript"
+import { copyClipboardImage } from '@modern-kit/utils';
+
+const result = await copyClipboardImage(img, { throwOnError: false });
+
+if (result === null) {
+  showToast('이미지 복사에 실패했습니다.');
+}
 ```
 
 <br />
