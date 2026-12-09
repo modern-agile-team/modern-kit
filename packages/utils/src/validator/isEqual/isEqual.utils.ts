@@ -1,5 +1,6 @@
 import { isNumber } from '../isNumber';
 import { isFunction } from '../isFunction';
+import { isPlainObject } from '../isPlainObject';
 
 const compareObjectOrArray = (
   source: any,
@@ -64,9 +65,20 @@ export const isEqualInternal = (
 
   visited.set(source, target);
 
-  // Returns false if the constructors are different.
-  if (source.constructor !== target.constructor) {
+  // Returns false if the constructors are different. (plain objects are treated as the same type)
+  if (
+    source.constructor !== target.constructor &&
+    !(isPlainObject(source) && isPlainObject(target))
+  ) {
     return false;
+  }
+
+  if (source instanceof Date) {
+    return Object.is(source.getTime(), target.getTime());
+  }
+
+  if (source instanceof RegExp) {
+    return source.source === target.source && source.flags === target.flags;
   }
 
   // Set

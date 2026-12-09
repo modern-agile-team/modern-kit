@@ -54,4 +54,26 @@ describe('groupBy', () => {
 
     expect(groupBy(items, (item) => item.category)).toEqual(expected);
   });
+
+  it('Object.prototype의 속성 이름과 같은 키도 그룹화해야 합니다.', () => {
+    const result = groupBy(
+      ['toString', 'constructor', '__proto__'],
+      (item) => item
+    );
+
+    expect(result).toEqual({
+      toString: ['toString'],
+      constructor: ['constructor'],
+      ['__proto__']: ['__proto__'],
+    });
+    expect(Object.keys(result)).toEqual([
+      'toString',
+      'constructor',
+      '__proto__',
+    ]);
+  });
+
+  it('결과는 프로토타입이 없는 객체여야 합니다.', () => {
+    expect(Object.getPrototypeOf(groupBy([1, 2], String))).toBeNull();
+  });
 });

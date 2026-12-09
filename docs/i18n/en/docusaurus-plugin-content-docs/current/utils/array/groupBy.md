@@ -38,6 +38,16 @@ function groupBy<T, K extends PropertyKey>(
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- The result is an object without a prototype (`Object.create(null)`), so keys such as `toString`, `constructor`, and `__proto__` are grouped safely.
+  - The native `Object.groupBy` also returns an object without a prototype.
+- You cannot call `Object.prototype` methods such as `hasOwnProperty` directly on the result. Use `Object.hasOwn(result, key)` or `key in result` to check keys.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"

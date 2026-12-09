@@ -35,4 +35,24 @@ describe('countBy', () => {
       busan: 1,
     });
   });
+
+  it('Object.prototype의 속성 이름과 같은 키도 정확하게 세어야 합니다', () => {
+    const result = countBy([
+      'toString',
+      'constructor',
+      '__proto__',
+      'toString',
+    ]);
+
+    expect(result).toEqual({ toString: 2, constructor: 1, ['__proto__']: 1 });
+    expect(Object.keys(result)).toEqual([
+      'toString',
+      'constructor',
+      '__proto__',
+    ]);
+  });
+
+  it('결과는 프로토타입이 없는 객체여야 합니다', () => {
+    expect(Object.getPrototypeOf(countBy([1, 2]))).toBeNull();
+  });
 });
