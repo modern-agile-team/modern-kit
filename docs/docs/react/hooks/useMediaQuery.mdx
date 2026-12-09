@@ -7,6 +7,8 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 
 주어진 미디어 쿼리 조건을 현재 viewport가 만족하는지 여부를 `boolean` 값으로 반환합니다. `defaultValue`를 통해 미디어 쿼리 결과를 확인할 수 없는 환경(예: SSR)에서 사용할 기본값을 지정할 수 있습니다.
 
+미디어 쿼리 결과가 바뀌거나 `mediaQueryString`이 바뀌면 새 결과를 반환합니다.
+
 <br />
 
 ## Code
@@ -29,6 +31,14 @@ function useMediaQuery(mediaQueryString: string, defaultValue?: boolean): boolea
 | ---- | ---- | ------- | ----------- |
 | `mediaQueryString` | `string` | `-` | 미디어 쿼리 조건을 나타내는 문자열 (예: `'(min-width: 768px)'`) |
 | `defaultValue` | `boolean` | `false` | 미디어 쿼리 결과를 확인할 수 없을 때 사용할 기본값 |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- 서버 렌더링과 하이드레이션 중에는 `defaultValue`를 반환하고, 하이드레이션이 끝나면 실제 결과로 바뀝니다.
+:::
 
 <br />
 

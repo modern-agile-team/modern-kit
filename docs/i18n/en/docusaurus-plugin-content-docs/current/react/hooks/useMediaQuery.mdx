@@ -7,6 +7,8 @@ A custom hook for easily checking whether a media query string is matched.
 
 Returns a `boolean` indicating whether the current viewport satisfies the given media query condition. Use `defaultValue` to specify a fallback value in environments where the media query result cannot be determined (e.g., SSR).
 
+It returns the new result when the media query result or `mediaQueryString` changes.
+
 <br />
 
 ## Code
@@ -29,6 +31,14 @@ function useMediaQuery(mediaQueryString: string, defaultValue?: boolean): boolea
 | ---- | ---- | ------- | ----------- |
 | `mediaQueryString` | `string` | `-` | A string representing the media query condition (e.g., `'(min-width: 768px)'`) |
 | `defaultValue` | `boolean` | `false` | Fallback value used when the media query result cannot be determined |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Returns `defaultValue` during server rendering and hydration, then switches to the actual result once hydration is complete.
+:::
 
 <br />
 

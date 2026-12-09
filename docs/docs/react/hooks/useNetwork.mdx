@@ -4,7 +4,7 @@ import { useNetwork } from '@modern-kit/react';
 
 `useSyncExternalStore`를 사용해 브라우저 네트워크 연결 상태를 구독하고, 온라인 상태 여부를 반환하는 커스텀 훅입니다.
 
-`onlineCallback`, `offlineCallback`을 통해 네트워크 상태가 변경될 때 원하는 함수를 호출할 수 있습니다.
+`onlineAction`, `offlineAction`을 통해 네트워크 상태가 변경될 때 원하는 함수를 호출할 수 있습니다.
 
 <br />
 
@@ -17,14 +17,12 @@ import { useNetwork } from '@modern-kit/react';
 ## Interface
 
 ```ts title="typescript"
-interface UseNetworkProps {
-  onlineCallback?: (event: Event) => void;
-  offlineCallback?: (event: Event) => void;
+interface UseNetworkOptions {
+  onlineAction?: (event: Event) => void;
+  offlineAction?: (event: Event) => void;
 }
 
-const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
-  isOnline: boolean;
-};
+function useNetwork(options?: UseNetworkOptions): boolean;
 ```
 
 <br />
@@ -33,8 +31,8 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 
 | Name | Type | Default | Description |
 | ---- | ---- | ------- | ----------- |
-| `onlineCallback` | `(event: Event) => void` | `-` | 네트워크가 온라인 상태로 변경될 때 호출되는 콜백 함수 |
-| `offlineCallback` | `(event: Event) => void` | `-` | 네트워크가 오프라인 상태로 변경될 때 호출되는 콜백 함수 |
+| `onlineAction` | `(event: Event) => void` | `-` | 네트워크가 온라인 상태로 변경될 때 호출되는 콜백 함수 |
+| `offlineAction` | `(event: Event) => void` | `-` | 네트워크가 오프라인 상태로 변경될 때 호출되는 콜백 함수 |
 
 <br />
 
@@ -42,11 +40,18 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `isOnline` | `boolean` | 현재 네트워크가 온라인 상태인지 여부 |
+| - | `boolean` | 현재 네트워크가 온라인 상태인지 여부 |
 
 <br />
 
 ## Remarks
+
+:::caution 주의사항
+- 브라우저의 `navigator.onLine` 값을 따릅니다. `true`여도 인터넷에 실제로 연결됐다는 보장은 없습니다. (공유기에만 연결된 경우 등)
+- 서버 렌더링과 하이드레이션 중에는 `true`를 반환하고, 하이드레이션이 끝나면 실제 상태로 바뀝니다.
+:::
+
+<br />
 
 :::tip 참고 자료
 
@@ -63,11 +68,11 @@ const useNetwork: ({ onlineCallback, offlineCallback }?: UseNetworkProps) => {
 import { useNetwork } from '@modern-kit/react';
 
 const Example = () => {
-  const { isOnline } = useNetwork({
-    onlineCallback: () => {
+  const isOnline = useNetwork({
+    onlineAction: () => {
       alert('online');
     },
-    offlineCallback: () => {
+    offlineAction: () => {
       alert('offline');
     },
   });
@@ -86,11 +91,11 @@ const Example = () => {
 ### Example
 
 export const Example = () => {
-  const { isOnline } = useNetwork({
-    onlineCallback: () => {
+  const isOnline = useNetwork({
+    onlineAction: () => {
       alert('online');
     },
-    offlineCallback: () => {
+    offlineAction: () => {
       alert('offline');
     },
   });

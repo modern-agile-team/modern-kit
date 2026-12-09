@@ -134,4 +134,21 @@ describe('useEventListener', () => {
       undefined
     );
   });
+
+  it('VisualViewport가 제공되었을 때 VisualViewport에 이벤트 리스너를 바인딩/언바인딩해야 합니다', () => {
+    const visualViewport = new EventTarget() as VisualViewport;
+    const listener = vi.fn();
+
+    const { unmount } = renderHook(() =>
+      useEventListener(visualViewport, 'resize', listener)
+    );
+
+    visualViewport.dispatchEvent(new Event('resize'));
+    expect(listener).toHaveBeenCalledOnce();
+
+    unmount();
+
+    visualViewport.dispatchEvent(new Event('resize'));
+    expect(listener).toHaveBeenCalledOnce();
+  });
 });

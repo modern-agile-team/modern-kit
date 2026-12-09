@@ -9,14 +9,14 @@ export type EventListenerAvailableElement =
   | Document
   | HTMLElement
   | SVGElement
-  | MediaQueryList;
+  | MediaQueryList
+  | VisualViewport;
 
 /**
  * @description `특정 유형`, `RefObject`가 될 수 있는 대상 요소입니다.
  */
 export type TargetElement<T extends EventListenerAvailableElement> =
-  | T
-  | RefObject<T | null | undefined>;
+  T | RefObject<T | null | undefined>;
 
 /**
  * @description 주어진 요소가 `RefObject`인지 확인합니다.

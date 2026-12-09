@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, MockInstance } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { useNetwork } from '.';
 import { renderToString } from 'react-dom/server';
 
@@ -51,6 +51,48 @@ describe('useNetwork', () => {
     window.dispatchEvent(new Event('online'));
 
     expect(onlineCallbackMock).toBeCalled();
+  });
+
+  it('네트워크 상태가 바뀌면 isOnline 도 바뀌어야 합니다.', () => {
+    navigatorOnLineMockSpy.mockReturnValue(true);
+
+    const { result } = renderHook(() => useNetwork());
+
+    navigatorOnLineMockSpy.mockReturnValue(false);
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
+
+    expect(result.current).toBe(false);
+
+    navigatorOnLineMockSpy.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+
+    expect(result.current).toBe(true);
+  });
+
+  it('리렌더로 바뀐 콜백이 호출되어야 합니다.', () => {
+    navigatorOnLineMockSpy.mockReturnValue(true);
+
+    const firstCallback = vi.fn();
+    const nextCallback = vi.fn();
+
+    const { rerender } = renderHook(
+      ({ offlineAction }) => useNetwork({ offlineAction }),
+      { initialProps: { offlineAction: firstCallback } }
+    );
+
+    rerender({ offlineAction: nextCallback });
+
+    navigatorOnLineMockSpy.mockReturnValue(false);
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
+
+    expect(firstCallback).not.toHaveBeenCalled();
+    expect(nextCallback).toHaveBeenCalledOnce();
   });
 
   /**

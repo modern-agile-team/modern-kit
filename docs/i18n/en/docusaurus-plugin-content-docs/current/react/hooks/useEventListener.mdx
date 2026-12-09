@@ -20,7 +20,8 @@ type EventListenerAvailableElement =
   | Document
   | HTMLElement
   | SVGElement
-  | MediaQueryList;
+  | MediaQueryList
+  | VisualViewport;
 
 type TargetElement<T extends EventListenerAvailableElement> =
   | T
@@ -48,6 +49,14 @@ function useEventListener<K extends keyof MediaQueryListEventMap>(
   element: MediaQueryList | null,
   type: K,
   listener: (event: MediaQueryListEventMap[K]) => void,
+  options?: boolean | AddEventListenerOptions
+): void;
+
+// useEventListener interface based on VisualViewport events
+function useEventListener<K extends keyof VisualViewportEventMap>(
+  element: VisualViewport | null,
+  type: K,
+  listener: (event: VisualViewportEventMap[K]) => void,
   options?: boolean | AddEventListenerOptions
 ): void;
 
@@ -80,7 +89,7 @@ function useEventListener<
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `element` | `TargetElement<T> \| Window \| Document \| MediaQueryList \| null` | The target element or ref to attach the event listener to |
+| `element` | `TargetElement<T> \| Window \| Document \| MediaQueryList \| VisualViewport \| null` | The target element or ref to attach the event listener to |
 | `type` | `string` | The event type to listen for |
 | `listener` | `(event: Event) => void` | Callback function invoked when the event fires |
 | `options` | `boolean \| AddEventListenerOptions` | Event listener options |
