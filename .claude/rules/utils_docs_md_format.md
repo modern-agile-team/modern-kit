@@ -222,6 +222,7 @@ packages/utils/src/[category]/[functionName]/[functionName].bench.ts
 | `number`    | `docs/docs/utils/number/`    | `docs/i18n/en/.../utils/number/`    |
 | `object`    | `docs/docs/utils/object/`    | `docs/i18n/en/.../utils/object/`    |
 | `regex`     | `docs/docs/utils/regex/`     | `docs/i18n/en/.../utils/regex/`     |
+| `share`     | `docs/docs/utils/share/`     | `docs/i18n/en/.../utils/share/`     |
 | `storage`   | `docs/docs/utils/storage/`   | `docs/i18n/en/.../utils/storage/`   |
 | `string`    | `docs/docs/utils/string/`    | `docs/i18n/en/.../utils/string/`    |
 | `style`     | `docs/docs/utils/style/`     | `docs/i18n/en/.../utils/style/`     |

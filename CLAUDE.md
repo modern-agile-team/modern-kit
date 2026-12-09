@@ -64,7 +64,7 @@ packages/utils/src/
     internal.ts           # Internal helpers (optional)
 ```
 
-**utils categories:** array, clipboard, common, date, device, file, formatter, math, number, object, regex, storage, string, style, validator
+**utils categories:** array, clipboard, common, date, device, file, formatter, math, number, object, regex, share, storage, string, style, validator
 
 ### Build System
 
