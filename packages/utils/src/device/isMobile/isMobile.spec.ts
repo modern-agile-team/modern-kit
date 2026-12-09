@@ -35,4 +35,28 @@ describe('isMobile', () => {
     vi.stubGlobal('window', undefined);
     expect(isMobile()).toBe(false);
   });
+
+  it('Mac 과 같은 UA 라도 터치를 지원하면 iPadOS 로 보고 true를 반환해야 합니다', () => {
+    vi.stubGlobal('window', {
+      navigator: {
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+        maxTouchPoints: 5,
+      },
+    });
+
+    expect(isMobile()).toBe(true);
+  });
+
+  it('터치를 지원하지 않는 Mac 이면 false를 반환해야 합니다', () => {
+    vi.stubGlobal('window', {
+      navigator: {
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+        maxTouchPoints: 0,
+      },
+    });
+
+    expect(isMobile()).toBe(false);
+  });
 });

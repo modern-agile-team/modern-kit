@@ -16,6 +16,15 @@ function isMobile(): boolean
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- iPadOS Safari (iPadOS 13+), which sends the same UA as a Mac, is also detected as an iPad by checking touch support. In this case, it returns `true`.
+- Use [getDeviceType](./getDeviceType) to distinguish phones from tablets.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"

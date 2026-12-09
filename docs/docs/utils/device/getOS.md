@@ -22,6 +22,14 @@ function getOS(): "server" | "ios" | "android" | "otherMobile" | "web"
 
 <br />
 
+## Remarks
+
+:::caution 주의사항
+- Mac과 같은 UA를 보내는 iPadOS Safari(iPadOS 13+)도 터치 지원 여부로 iPad로 판별합니다. 이 경우 `ios`를 반환합니다.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"

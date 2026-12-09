@@ -16,6 +16,14 @@ function isIOS(): boolean
 
 <br />
 
+## Remarks
+
+:::caution 주의사항
+- `getOS`가 `ios`를 반환하면 `true`입니다. Mac과 같은 UA를 보내는 iPadOS Safari(iPadOS 13+)도 터치 지원 여부로 iPad로 판별합니다.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"

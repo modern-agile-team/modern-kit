@@ -16,6 +16,14 @@ function isIOS(): boolean
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- Returns `true` when `getOS` returns `ios`. iPadOS Safari (iPadOS 13+), which sends the same UA as a Mac, is also detected as an iPad by checking touch support.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"
