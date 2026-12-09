@@ -1,75 +1,78 @@
 # copyClipboardImage
 
-A function that reads an image from the given image source and saves it to the `Clipboard`.
+Reads an image from the given image source and saves it to the `Clipboard`.
 
-`navigator.clipboard.write` is not supported in some browsers. If `write` is not supported, [clipboardTextCopy](https://modern-agile-team.github.io/modern-kit/docs/utils/clipboard/clipboardTextCopy) is called instead.
+The Clipboard API `write()` only supports `text/plain`, `text/html`, and `image/png`, so `copyClipboardImage` converts the image to `png` before saving it to the clipboard. You can also pass a `Promise` that returns a URL as the image to copy.
 
-In Chrome, the `write()` function of the Clipboard API only supports `text/plain`, `text/html`, and `image/png` formats. Therefore, image formats such as `jp(e)g` and `webp` cannot generally be copied to the clipboard.
-
-- **[Chromium - ClipboardWriter::IsValidType](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/modules/clipboard/clipboard_writer.cc;l=304;drc=e882b8e4a8272f65cb14c608d3d2bc4f0512aa20)**
-
-`copyClipboardImage` automatically converts image formats not supported by the `write()` function to `png` before saving them to the clipboard.
-
-<br />
-
-For image types like `image/svg+xml` where the `source code` can be copied and used, the `toText` option is provided as an optional parameter. When `toText` is `true`, **[clipboardTextCopy](https://modern-agile-team.github.io/modern-kit/docs/utils/clipboard/clipboardTextCopy)** is called.
-
-- See the example below for reference.
+- [Chromium - ClipboardWriter::IsValidType](https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/modules/clipboard/clipboard_writer.cc;l=304;drc=e882b8e4a8272f65cb14c608d3d2bc4f0512aa20)
 
 <br />
 
 ## Code
-
 [🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/utils/src/clipboard/copyClipboardImage/index.ts)
 
 <br />
 
 ## Interface
-
 ```ts title="typescript"
+// 1. default (throws on failure)
 function copyClipboardImage(
-  src: string,
-  options?: {
-    toText: boolean;
-  }
-): Promise<Blob | string>;
+  src: string | Promise<string>,
+  options?: { throwOnError?: true }
+): Promise<Blob>;
+
+// 2. throwOnError: false (null on failure)
+function copyClipboardImage(
+  src: string | Promise<string>,
+  options: { throwOnError?: boolean }
+): Promise<Blob | null>;
 ```
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- `navigator.clipboard` is only available on https (including `localhost`). It cannot copy on http or in browsers that do not support `clipboard.write`, and throws an error.
+- The latest Safari (including iOS webviews) only allows copying that is called within a short time (under 5 seconds in testing) after a user action such as a click, and older versions reject even a single `await`.
+  - To copy safely, do not `await` before calling; pass values obtained asynchronously as a Promise as is.
+  - If another value is copied while waiting for a Promise value, the pending copy fails. (all browsers)
+- On failure, it throws an error in the form `클립보드에 복사하는데 실패했습니다. message: ...`, and the original error (such as `NotAllowedError`) is available as `error.cause`. Pass `throwOnError: false` to return `null` instead of throwing.
+:::
+
+<br />
+
 ## Usage
-
-### Basic Usage
-
+### Basic usage
 ```ts title="typescript"
 import { copyClipboardImage } from '@modern-kit/utils';
 import img from './assets/react.png';
 
-// Image src to copy (png, jp(e)g, webp)
+// image src to copy (png, jp(e)g, webp)
 const result = await copyClipboardImage(img); // result: Blob
 ```
 
 <br />
 
-### Using the toText Option
-
+### Copying a Promise value
 ```ts title="typescript"
 import { copyClipboardImage } from '@modern-kit/utils';
-import svg from './assets/react.svg';
 
-const result = await copyClipboardImage(svg, { toText: true }); // result type: string
+// ✅ Pass a URL obtained asynchronously as a Promise as is.
+await copyClipboardImage(fetchImageUrl());
+```
 
-/* Clipboard copy result: text()
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-11.5 -10.23174 23 20.46348">
-    <title>React Logo</title>
-    <circle cx="0" cy="0" r="2.05" fill="#61dafb"/>
-    <g stroke="#61dafb" stroke-width="1" fill="none">
-      <ellipse rx="11" ry="4.2"/>
-      <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
-      <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
-    </g>
-  </svg>
-*/
+<br />
+
+### throwOnError
+```ts title="typescript"
+import { copyClipboardImage } from '@modern-kit/utils';
+
+const result = await copyClipboardImage(img, { throwOnError: false });
+
+if (result === null) {
+  showToast('Failed to copy the image.');
+}
 ```
 
 <br />
@@ -78,5 +81,5 @@ const result = await copyClipboardImage(svg, { toText: true }); // result type: 
 
 - [Clipboard API - MDN](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard)
 - [Clipboard API Browser Compatibility - MDN](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard#browser_compatibility)
-- [How to copy images(en) - web.dev](https://web.dev/patterns/clipboard/copy-images?hl=en)
-- [Unblocking clipboard access (en) - web.dev](https://web.dev/articles/async-clipboard?hl=en)
+- [How to copy images - web.dev](https://web.dev/patterns/clipboard/copy-images)
+- [Unblocking clipboard access - web.dev](https://web.dev/articles/async-clipboard)
