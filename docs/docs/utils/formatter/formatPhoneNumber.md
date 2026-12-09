@@ -27,6 +27,7 @@ function formatPhoneNumber(value: string): string
 :::caution 주의사항
 - 위 형식에 맞지 않는 길이(입력 중인 번호, `+82` 국가번호 등)는 하이픈 없이 숫자와 `*`만 반환합니다.
 - 지역번호(앞자리)를 뺀 나머지 자리는 일부 또는 전체가 `*`로 마스킹되어 있어도 됩니다.
+- 입력 중인 번호를 포맷해야 한다면 [formatPhoneNumberInput](./formatPhoneNumberInput)을 사용하세요.
 :::
 
 <br />
