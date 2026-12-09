@@ -39,6 +39,28 @@ describe('usePreservedState', () => {
     });
   });
 
+  it('값이 변경되면 추가 렌더링 없이 같은 렌더링에서 변경된 값을 반환해야 합니다.', () => {
+    const originObj = { group: 'modern-agile' };
+    const targetObj = { group: 'frontend' };
+    const renderedValues: (typeof originObj)[] = [];
+
+    const { rerender } = renderHook(
+      ({ value }) => {
+        const preservedState = usePreservedState(value);
+        renderedValues.push(preservedState);
+        return preservedState;
+      },
+      {
+        initialProps: { value: originObj },
+      }
+    );
+
+    rerender({ value: targetObj });
+
+    expect(renderedValues).toHaveLength(2);
+    expect(renderedValues[1]).toBe(targetObj);
+  });
+
   describe('Custom Comparator Callback 사용', () => {
     it('comparator가 true를 반환하면 상태와 참조를 유지해야 합니다.', () => {
       const comparator = (a: any, b: any) => a.group === b.group;

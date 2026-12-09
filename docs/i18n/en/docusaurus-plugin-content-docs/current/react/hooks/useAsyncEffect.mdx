@@ -7,6 +7,8 @@ In general, the callback function passed to `useEffect` cannot be an async funct
 
 `useAsyncEffect` is a custom hook for using `async functions` with `useEffect`.
 
+An `AbortSignal` is passed to `effectCallback`, and the previous effect's `signal` is aborted when `deps` change or the component unmounts. Pass it to `fetch` and the like to cancel in-flight requests, or check `signal.aborted` to discard results that arrive late.
+
 <br />
 
 ## Code
@@ -16,7 +18,10 @@ In general, the callback function passed to `useEffect` cannot be an async funct
 
 ## Interface
 ```ts title="typescript"
-function useAsyncEffect(effectCallback: () => Promise<void>, deps?: DependencyList): void
+function useAsyncEffect(
+  effectCallback: (signal: AbortSignal) => Promise<void>,
+  deps?: DependencyList
+): void
 ```
 
 <br />
@@ -25,8 +30,18 @@ function useAsyncEffect(effectCallback: () => Promise<void>, deps?: DependencyLi
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `effectCallback` | `() => Promise<void>` | The async function to execute |
-| `deps` | `DependencyList` | Dependency array that re-runs the effect when changed |
+| `effectCallback` | `(signal: AbortSignal) => Promise<void>` | The async function to execute. Receives an `AbortSignal`. |
+| `deps` | `DependencyList` | Dependency array that re-runs the effect when changed. Like `useEffect`, the effect runs on every render if omitted. |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Errors thrown by `effectCallback` after it is aborted (such as `AbortError`) are ignored.
+- Errors thrown before it is aborted are rethrown as is.
+- If `deps` is omitted, the effect runs on every render, like `useEffect`. Pass an empty array (`[]`) to run it only on mount.
+:::
 
 <br />
 
@@ -38,13 +53,12 @@ const Example = () => {
   const [data, setData] = useState(null)
   const [id, setId] = useState(1);
 
-  const fetchData = async () => {
-    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
+  useAsyncEffect(async (signal) => {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal })
     const data = await res.json()
+    if (signal.aborted) return;
     setData(data)
-  }
-
-  useAsyncEffect(fetchData, [id]);
+  }, [id]);
 
   return (
     <div>
@@ -66,13 +80,12 @@ export const Example = () => {
   const [data, setData] = useState(null)
   const [id, setId] = useState(1);
 
-  const fetchData = async () => {
-    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
+  useAsyncEffect(async (signal) => {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal })
     const data = await res.json()
+    if (signal.aborted) return;
     setData(data)
-  }
-
-  useAsyncEffect(fetchData, [id]);
+  }, [id]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', border: '1px solid #e0e0e0', borderRadius: '8px' }}>

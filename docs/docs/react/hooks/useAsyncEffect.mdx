@@ -7,6 +7,8 @@ import { useState } from 'react'
 
 `useAsyncEffect`는 `비동기 함수`를 `useEffect`와 함께 사용하기 위한 커스텀 훅입니다.
 
+`effectCallback`에는 `AbortSignal`이 전달되며, `deps`가 바뀌거나 언마운트되면 이전 effect의 `signal`이 abort됩니다. `fetch` 등에 넘겨 진행 중인 요청을 취소하거나, `signal.aborted`를 확인해 늦게 끝난 결과를 버릴 수 있습니다.
+
 <br />
 
 ## Code
@@ -16,7 +18,10 @@ import { useState } from 'react'
 
 ## Interface
 ```ts title="typescript"
-function useAsyncEffect(effectCallback: () => Promise<void>, deps?: DependencyList): void
+function useAsyncEffect(
+  effectCallback: (signal: AbortSignal) => Promise<void>,
+  deps?: DependencyList
+): void
 ```
 
 <br />
@@ -25,8 +30,18 @@ function useAsyncEffect(effectCallback: () => Promise<void>, deps?: DependencyLi
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `effectCallback` | `() => Promise<void>` | 실행할 비동기 함수 |
-| `deps` | `DependencyList` | effect를 다시 실행할 의존성 배열 |
+| `effectCallback` | `(signal: AbortSignal) => Promise<void>` | 실행할 비동기 함수. `AbortSignal`을 인자로 받습니다. |
+| `deps` | `DependencyList` | effect를 다시 실행할 의존성 배열. `useEffect`와 같이 생략하면 렌더링마다 실행됩니다. |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- abort된 뒤 `effectCallback`에서 발생한 에러(`AbortError` 등)는 무시합니다.
+- abort되기 전에 발생한 에러는 그대로 던져집니다.
+- `deps`를 생략하면 `useEffect`와 같이 렌더링마다 실행됩니다. 마운트 시 한 번만 실행하려면 빈 배열(`[]`)을 전달하세요.
+:::
 
 <br />
 
@@ -38,13 +53,12 @@ const Example = () => {
   const [data, setData] = useState(null)
   const [id, setId] = useState(1);
 
-  const fetchData = async () => {
-    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
+  useAsyncEffect(async (signal) => {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal })
     const data = await res.json()
+    if (signal.aborted) return;
     setData(data)
-  }
-
-  useAsyncEffect(fetchData, [id]);
+  }, [id]);
 
   return (
     <div>
@@ -66,13 +80,12 @@ export const Example = () => {
   const [data, setData] = useState(null)
   const [id, setId] = useState(1);
 
-  const fetchData = async () => {
-    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`)
+  useAsyncEffect(async (signal) => {
+    const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, { signal })
     const data = await res.json()
+    if (signal.aborted) return;
     setData(data)
-  }
-
-  useAsyncEffect(fetchData, [id]);
+  }, [id]);
 
   return (
     <div>

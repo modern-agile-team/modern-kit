@@ -46,7 +46,7 @@ interface HistoryState<T> {
  * replaceState(3);  // history: [0, 1, 3], state: 3
  * back();       // history: [0, 1, 3], state: 1
  * forward();    // history: [0, 1, 3], state: 3
- * go(0); // history: [0, 1, 2], state: 0
+ * go(0); // history: [0, 1, 3], state: 0
  * setState(4);  // history: [0, 1, 3, 4], state: 4
  */
 export function useHistoryState<T>(
