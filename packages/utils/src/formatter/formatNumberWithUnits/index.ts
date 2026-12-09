@@ -1,5 +1,5 @@
+import { toFiniteNumber } from '../_internal/toFiniteNumber';
 import { formatNumberWithCommas } from '../formatNumberWithCommas';
-import { isNumber } from '../../validator/isNumber';
 
 interface Unit {
   unit: string;
@@ -13,71 +13,22 @@ interface FormatNumberWithUnitsOptions {
 }
 
 /**
- * @description 쉼표 사용 여부에 따라 숫자를 포맷팅하는 함수
- */
-const formatNumberWithConditionalCommas = (
-  value: number | string,
-  commas: boolean
-) => {
-  return commas ? formatNumberWithCommas(value) : value;
-};
-
-/**
- * @description 주어진 단위 배열에 따라 숫자를 포맷팅하는 함수
- */
-const getFormattedNumberWithUnits = (
-  value: number,
-  options: FormatNumberWithUnitsOptions
-) => {
-  const { units, commas = true, decimal = 0 } = options;
-  const sortedUnits = [...units].sort((a, b) => b.value - a.value);
-
-  const absoluteValue = Math.abs(value);
-  const negativeSign = value < 0 ? '-' : '';
-
-  let formattedResult = '';
-  let remainingValue = absoluteValue;
-
-  // unit 별로 나누기
-  for (let i = 0; i < sortedUnits.length; i++) {
-    const { unit, value: unitValue } = units[i];
-    const quotient = Math.floor(remainingValue / unitValue);
-    const space = ' ';
-
-    if (quotient <= 0) continue;
-
-    formattedResult += `${formatNumberWithConditionalCommas(
-      quotient,
-      commas
-    )}${unit}${space}`;
-    remainingValue %= unitValue;
-  }
-
-  // 남은 값이 있으면 추가
-  if (remainingValue > 0) {
-    formattedResult += `${formatNumberWithConditionalCommas(
-      remainingValue.toFixed(decimal),
-      commas
-    )}`;
-  }
-
-  return `${negativeSign}${formattedResult.trim()}`;
-};
-
-/**
  * @description `숫자` 혹은 `숫자로 이루어진 문자열`을 주어진 `단위` 별로 포맷팅하는 함수입니다.
  *
  * - 천 단위마다 쉼표 사용 여부(`commas`)를 선택할 수 있습니다. 기본값은 `true`입니다.
  * - 허용 할 소수점 자리수(`decimal`)를 선택할 수 있습니다. 기본값은 `0`입니다.
+ * - `units`의 순서는 상관없습니다. 큰 단위부터 나눕니다.
+ * - 반올림해서 0이 되면 `'0'`을 반환합니다.
+ * - 빈 문자열(공백만 있는 문자열 포함)은 빈 문자열을 반환합니다.
  *
  * @param {number | string} value - 포맷팅할 숫자 또는 숫자로 이루어진 문자열
  * @param {FormatNumberWithUnitsOptions} options - 포맷팅 옵션
  * @param {Unit[] | readonly Unit[]} options.units - 사용할 단위 배열
  * @param {boolean} [options.commas=true] - 쉼표 사용 여부
- * @param {number} [options.decimal=0] - 소수점 자리수
+ * @param {number} [options.decimal=0] - 최대 소수점 자리수. 넘는 자리는 반올림하고, 끝의 0 은 표시하지 않습니다.
  * @returns {string} 단위 별로 나눠져 포맷팅된 문자열
  *
- * @throws 주어진 숫자가 숫자 혹은 숫자로 이뤄진 문자열이 아닐 경우 에러 발생
+ * @throws {Error} 주어진 숫자가 숫자 혹은 숫자로 이뤄진 문자열이 아닐 경우 에러 발생
  *
  * @example
  * const KRW_UNITS = [
@@ -111,11 +62,31 @@ export function formatNumberWithUnits(
   value: number | string,
   options: FormatNumberWithUnitsOptions
 ): string {
-  const valueToUse = isNumber(value) ? value : Number(value);
+  const { units, commas = true, decimal = 0 } = options;
+  if (typeof value === 'string' && value.trim() === '') return '';
 
-  if (isNaN(valueToUse)) {
-    throw new Error('value는 숫자 혹은 숫자로 이뤄진 문자열이여야 합니다.');
+  const num = toFiniteNumber(value);
+
+  const rounded = Number(Math.abs(num).toFixed(decimal));
+  if (rounded === 0) return '0';
+
+  const format = (n: number) =>
+    commas ? formatNumberWithCommas(n) : String(n);
+
+  const sortedUnits = [...units].sort((a, b) => b.value - a.value);
+  const parts: string[] = [];
+  let remaining = rounded;
+
+  for (const { unit, value: unitValue } of sortedUnits) {
+    const quotient = Math.floor(remaining / unitValue);
+    if (quotient <= 0) continue;
+
+    parts.push(`${format(quotient)}${unit}`);
+    remaining %= unitValue;
   }
 
-  return getFormattedNumberWithUnits(valueToUse, options);
+  const rest = Number(remaining.toFixed(decimal));
+  if (rest > 0) parts.push(format(rest));
+
+  return `${num < 0 ? '-' : ''}${parts.join(' ')}`;
 }

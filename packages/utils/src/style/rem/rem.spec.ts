@@ -63,13 +63,13 @@ describe('rem', () => {
   });
 
   it('toFixedDigits가 범위를 벗어나면 에러를 발생시켜야 한다.', () => {
-    expect(() => rem(16, { toFixedDigits: -1 })).toThrowError();
-    expect(() => rem(16, { toFixedDigits: 101 })).toThrowError();
+    expect(() => rem(16, { toFixedDigits: -1 })).toThrow();
+    expect(() => rem(16, { toFixedDigits: 101 })).toThrow();
   });
 
   it('클라이언트 환경이 아닐 경우 에러를 발생시켜야 한다.', () => {
     vi.mocked(isClient).mockReturnValueOnce(false);
 
-    expect(() => rem(16)).toThrowError();
+    expect(() => rem(16)).toThrow();
   });
 });

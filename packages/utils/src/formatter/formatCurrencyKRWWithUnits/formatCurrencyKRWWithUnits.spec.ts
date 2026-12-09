@@ -47,4 +47,13 @@ describe('formatCurrencyKRWWithUnits', () => {
       'value는 숫자 혹은 숫자로 이뤄진 문자열이여야 합니다.'
     );
   });
+
+  it('0을 포맷팅하면 "0원"을 반환해야 합니다', () => {
+    expect(formatCurrencyKRWWithUnits(0)).toBe('0원');
+    expect(formatCurrencyKRWWithUnits('0')).toBe('0원');
+  });
+
+  it('반올림으로 생긴 올림은 윗 단위로 넘겨야 합니다', () => {
+    expect(formatCurrencyKRWWithUnits(19999.6)).toBe('2만원');
+  });
 });

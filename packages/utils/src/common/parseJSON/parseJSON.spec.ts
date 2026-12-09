@@ -53,7 +53,7 @@ describe('parseJSON', () => {
   });
 
   it('잘못된 JSON 형식이 주어졌을 때 에러를 발생시켜야 합니다', () => {
-    expect(() => parseJSON('')).toThrowError();
-    expect(() => parseJSON(`{a: 1, b: 2}`)).toThrowError();
+    expect(() => parseJSON('')).toThrow();
+    expect(() => parseJSON(`{a: 1, b: 2}`)).toThrow();
   });
 });

@@ -87,7 +87,7 @@ vi.mock('../../device', async (importOriginal) => ({
 
 it('클라이언트 환경이 아닐 경우 에러를 발생시켜야 합니다', () => {
   vi.mocked(isClient).mockReturnValueOnce(false);
-  expect(() => rem(16)).toThrowError();
+  expect(() => rem(16)).toThrow();
 });
 ```
 

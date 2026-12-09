@@ -68,6 +68,6 @@ describe('isInRange', () => {
         min: 10,
         max: 0,
       })
-    ).toThrowError('최소값은 최대값보다 크거나 같은 수 없습니다.');
+    ).toThrow('최소값은 최대값보다 크거나 같은 수 없습니다.');
   });
 });

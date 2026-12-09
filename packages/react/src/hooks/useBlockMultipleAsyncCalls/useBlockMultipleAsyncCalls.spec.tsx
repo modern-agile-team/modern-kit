@@ -54,7 +54,7 @@ describe('useBlockMultipleAsyncCalls', () => {
     expect(result.current.isError).toBeFalsy();
 
     await waitFor(() =>
-      expect(blockMultipleAsyncCalls(errorMockFn)()).rejects.toThrowError(
+      expect(blockMultipleAsyncCalls(errorMockFn)()).rejects.toThrow(
         '비동기 작업 중 에러 발생'
       )
     );

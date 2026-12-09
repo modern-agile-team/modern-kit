@@ -36,8 +36,8 @@ describe('chunk', () => {
   it('size 매개변수가 유효하지 않은 경우 에러를 발생시켜야 합니다', () => {
     const arr = [1, 2];
 
-    expect(() => chunk(arr, NaN)).toThrowError();
-    expect(() => chunk(arr, 0)).toThrowError();
-    expect(() => chunk(arr, 1.5)).toThrowError();
+    expect(() => chunk(arr, NaN)).toThrow();
+    expect(() => chunk(arr, 0)).toThrow();
+    expect(() => chunk(arr, 1.5)).toThrow();
   });
 });
