@@ -22,6 +22,14 @@ function getOS(): "server" | "ios" | "android" | "otherMobile" | "web"
 
 <br />
 
+## Remarks
+
+:::caution Caution
+- iPadOS Safari (iPadOS 13+), which sends the same UA as a Mac, is also detected as an iPad by checking touch support. In this case, it returns `ios`.
+:::
+
+<br />
+
 ## Usage
 
 ```ts title="typescript"
