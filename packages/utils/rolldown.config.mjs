@@ -14,6 +14,7 @@ const CATEGORY_LIST = [
   'number',
   'object',
   'regex',
+  'share',
   'storage',
   'string',
   'style',

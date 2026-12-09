@@ -9,6 +9,7 @@ export * from './math';
 export * from './number';
 export * from './object';
 export * from './regex';
+export * from './share';
 export * from './storage';
 export * from './string';
 export * from './style';
