@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 A custom hook that runs an effect only when the given condition is `true`.
 
-It checks the condition whenever the dependency array changes, and runs `effectCallback` when the condition is `true`.
+It checks `condition` on every render and runs `effectCallback` on renders where it is `true`. The returned cleanup function is called before the next run or on unmount, just like `useEffect`.
 
 The condition can be passed as a boolean value or a function. When passed as a function, it receives the previous dependency array (`prevDeps`) and the current dependency array (`currentDeps`) as arguments, allowing for more fine-grained condition evaluation.
 
@@ -32,8 +32,19 @@ function useConditionalEffect<D extends DependencyList>(
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | `effectCallback` | `EffectCallback` | The effect function to execute |
-| `deps` | `D` | Dependency array |
-| `condition` | `boolean \| ((prevDeps: D \| undefined, currentDeps: D) => boolean)` | The condition to run the effect. A boolean or a function receiving previous and current dependency arrays |
+| `deps` | `D` | Dependency array passed to the `condition` function |
+| `condition` | `boolean \| ((prevDeps: D \| undefined, currentDeps: D) => boolean)` | The condition to run the effect. A boolean or a function receiving previous and current dependency arrays. On the first render, `prevDeps` is `undefined`. |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- `deps` is not the `useEffect` dependency array; it is the value passed to the `condition` function.
+  - If `condition` is `true`, the effect runs on every render even when `deps` has not changed.
+  - To run only when `deps` changes, compare `prevDeps` and `currentDeps` in the `condition` function.
+- `prevDeps` is the dependency array of the last committed render. Comparison stays consistent even when renders run twice, as in `StrictMode`.
+:::
 
 <br />
 

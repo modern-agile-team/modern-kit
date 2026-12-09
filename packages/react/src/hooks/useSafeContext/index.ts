@@ -14,7 +14,7 @@ import { Context, useContext } from 'react';
  * @param {Context<T>} context - React Context
  * @returns {NonNullable<T>} NonNullable한 Context 값을 반환합니다.
  *
- * @throws Context의 기본값이 없는 상태에서 Provider 내부에서 사용되지 않았을 때 발생합니다.
+ * @throws {Error} Context의 기본값이 없는 상태에서 Provider 내부에서 사용되지 않았을 때 발생합니다. (Context 값이 `null` / `undefined` / `false` 인 경우)
  *
  * @example
  * ```tsx

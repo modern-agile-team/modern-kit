@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { useDeepCompareEffect } from '.';
 
@@ -60,5 +61,22 @@ describe('useDeepCompareEffect', () => {
 
     rerender({ deps: [[1, 2, 4]] });
     expect(effect).toHaveBeenCalledTimes(2);
+  });
+
+  it('StrictMode 에서도 값이 실제로 변경되었을 때 effect가 호출되어야 합니다', () => {
+    const effect = vi.fn();
+    const { rerender } = renderHook(
+      ({ deps }) => useDeepCompareEffect(effect, deps),
+      { initialProps: { deps: [{ a: 1 }] }, wrapper: StrictMode }
+    );
+
+    // StrictMode 는 마운트 시 effect 를 한 번 더 실행합니다.
+    expect(effect).toHaveBeenCalledTimes(2);
+
+    rerender({ deps: [{ a: 1 }] });
+    expect(effect).toHaveBeenCalledTimes(2);
+
+    rerender({ deps: [{ a: 2 }] });
+    expect(effect).toHaveBeenCalledTimes(3);
   });
 });

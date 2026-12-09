@@ -463,5 +463,29 @@ describe('useTimer', () => {
       expect(result.current.isComplete).toBe(true);
       expect(onComplete).not.toHaveBeenCalled();
     });
+
+    it('intervalMs가 남은 시간보다 길어도, 다음 tick 을 기다리지 않고 종료 시각에 onComplete를 호출해야 합니다.', () => {
+      const DAY = 24 * HOUR;
+      const onTick = vi.fn();
+      const onComplete = vi.fn();
+
+      const { result } = renderHook(() =>
+        useTimer({
+          endAt: Date.now() + 5 * HOUR,
+          intervalMs: DAY,
+          onTick,
+          onComplete,
+        })
+      );
+
+      act(() => vi.advanceTimersByTime(5 * HOUR - 1));
+      expect(onTick).not.toHaveBeenCalled();
+      expect(onComplete).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(onTick).toHaveBeenCalledExactlyOnceWith(0);
+      expect(onComplete).toHaveBeenCalledOnce();
+      expect(result.current.isComplete).toBe(true);
+    });
   });
 });
