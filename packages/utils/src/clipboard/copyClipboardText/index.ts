@@ -61,7 +61,7 @@ async function writeClipboardText(
       return value;
     }
 
-    if (!('write' in navigator.clipboard)) {
+    if (typeof navigator.clipboard.write !== 'function') {
       const text = await value;
       await navigator.clipboard.writeText(text);
       return text;
