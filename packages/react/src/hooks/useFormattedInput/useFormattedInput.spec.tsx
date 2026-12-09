@@ -5,15 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderSetup } from '../../_internal/test/renderSetup';
 import { useFormattedInput } from '.';
 
-const formatAmount = (value: string) =>
-  value === '' ? '' : formatNumberWithCommas(value);
-
 const TestComponent = ({ initialValue = '' }: { initialValue?: string }) => {
   const [amount, setAmount] = useState(initialValue);
   const { formattedValue, onChange, setRawValue } = useFormattedInput({
     value: amount,
     onValueChange: setAmount,
-    format: formatAmount,
+    format: formatNumberWithCommas,
     parse: extractNumber,
   });
 
@@ -29,7 +26,7 @@ const TestComponent = ({ initialValue = '' }: { initialValue?: string }) => {
 const UncontrolledTestComponent = () => {
   const { formattedValue, onChange, rawValue } = useFormattedInput({
     defaultValue: '1000',
-    format: formatAmount,
+    format: formatNumberWithCommas,
     parse: extractNumber,
   });
 
@@ -108,7 +105,7 @@ describe('useFormattedInput', () => {
     const Component = () => {
       const { formattedValue, onChange } = useFormattedInput({
         onValueChange,
-        format: formatAmount,
+        format: formatNumberWithCommas,
         parse: extractNumber,
       });
       return <input value={formattedValue} onChange={onChange} />;
