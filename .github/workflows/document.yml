@@ -5,7 +5,11 @@ on:
       - closed
     branches:
       - main
-      
+# gh-pages 배포는 한 번에 하나만 실행하고, 진행 중인 배포는 취소하지 않습니다.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   document-publish:
     runs-on: ubuntu-latest
