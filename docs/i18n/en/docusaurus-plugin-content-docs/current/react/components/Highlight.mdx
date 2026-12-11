@@ -1,0 +1,180 @@
+import { Highlight } from '@modern-kit/react';
+import { useState } from 'react';
+
+# Highlight
+
+A component that highlights the parts of `text` matching `query` by wrapping them in `<mark>` (or the element given by `as`).
+
+Use it to highlight the entered search term in search results or autocomplete lists. It renders only the text and highlight elements without a wrapping element, and adds no styles, so style the highlight elements with `className`.
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/components/Highlight/index.tsx)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface HighlightProps {
+  text: string;
+  query: string | string[] | readonly string[];
+  ignoreCase?: boolean;
+  matchAll?: boolean;
+  exactMatch?: boolean;
+  as?: React.ElementType;
+  className?: string;
+}
+
+function Highlight(props: HighlightProps): React.JSX.Element;
+```
+
+<br />
+
+### Props
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `text` | `string` | - | The whole text |
+| `query` | `string \| string[] \| readonly string[]` | - | Search terms to highlight. With an array, every term is highlighted. |
+| `ignoreCase` | `boolean` | `true` | Whether to match case-insensitively |
+| `matchAll` | `boolean` | `true` | Whether to highlight every match |
+| `exactMatch` | `boolean` | `false` | Whether to highlight only when no letter or digit is attached before or after the match |
+| `as` | `React.ElementType` | `'mark'` | Element to wrap the matches in. A tag name or a component that accepts `className` and `children` |
+| `className` | `string` | - | className applied to the highlight elements |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Search terms are matched the same way as [useMatchSegments](../hooks/useMatchSegments).
+- `<mark>` has a default browser style (yellow background), so override it with `className`. To highlight only the text without a background, use another element such as `as="strong"`.
+- Only `className` and `children` are passed to the highlight elements. If each segment needs different props or markup, render it yourself with [useMatchSegments](../hooks/useMatchSegments).
+:::
+
+<br />
+
+## Usage
+
+### Highlighting a Search Term
+
+```tsx title="typescript"
+import { Highlight } from '@modern-kit/react';
+
+const Example = ({ keyword }: { keyword: string }) => {
+  return (
+    <p>
+      <Highlight text="아이폰 15 프로 미개봉" query={keyword} className="mark" />
+    </p>
+  );
+};
+```
+
+<br />
+
+### Highlighting Each Word
+
+```tsx title="typescript"
+<Highlight text={product.name} query={keyword.split(' ')} />
+```
+
+<br />
+
+### Changing the Highlight Element
+
+```tsx title="typescript"
+// Highlight with bold text, without a background
+<Highlight text={product.name} query={keyword} as="strong" className="keyword" />
+
+// Wrap in a component
+const Keyword = ({ children, className }: { children?: React.ReactNode; className?: string }) => (
+  <strong className={className} style={{ color: '#ff5058' }}>
+    {children}
+  </strong>
+);
+
+<Highlight text={product.name} query={keyword} as={Keyword} />
+```
+
+<br />
+
+### Example
+
+export const PRODUCTS = [
+  '아이폰 15 프로 256GB 미개봉',
+  '아이폰 케이스 (15 프로용)',
+  '갤럭시 S24+ 512GB',
+  'iPhone 14 Pro 배터리 92%',
+];
+
+export const Example = () => {
+  const [keyword, setKeyword] = useState('아이폰 프로');
+  const [splitWords, setSplitWords] = useState(true);
+
+  return (
+    <div>
+      <input
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        placeholder="Search"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <label style={{ marginLeft: '8px' }}>
+        <input
+          type="checkbox"
+          checked={splitWords}
+          onChange={(e) => setSplitWords(e.target.checked)}
+        />
+        Highlight each word
+      </label>
+      <ul>
+        {PRODUCTS.map((product) => (
+          <li key={product}>
+            <Highlight
+              text={product}
+              query={splitWords ? keyword.split(' ') : keyword}
+            />
+          </li>
+        ))}
+      </ul>
+      <p>🧪 Change the search term or toggle 'Highlight each word'.</p>
+      <p>💡 Key point: matches are wrapped in mark elements.</p>
+    </div>
+  );
+};
+
+<Example />
+
+<br />
+
+### Example1 (Changing the Highlight Element)
+
+Use `as` to wrap matches in another tag or component instead of `mark`.
+
+export const Keyword = ({ children }) => (
+  <strong style={{ color: '#ff5058' }}>{children}</strong>
+);
+
+export const Example1 = () => {
+  return (
+    <ul>
+      <li>
+        <Highlight text={PRODUCTS[0]} query="아이폰" as="strong" />
+      </li>
+      <li>
+        <Highlight text={PRODUCTS[0]} query="아이폰" as={Keyword} />
+      </li>
+    </ul>
+  );
+};
+
+<Example1 />
+
+<br />
+
+## References
+
+- [MDN - &lt;mark&gt;](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/mark)

@@ -5,6 +5,7 @@ export * from './DebounceHandler';
 export * from './Delay';
 export * from './EventExtender';
 export * from './FallbackLazyImage';
+export * from './Highlight';
 export * from './IfElse';
 export * from './InfiniteScroll';
 export * from './InView';
