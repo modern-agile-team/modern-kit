@@ -4,6 +4,10 @@ on:
     types: [opened, synchronize, reopened]
     branches:
       - main
+# 같은 PR 에 새 커밋이 푸시되면 이전 실행을 취소합니다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   Build-Test:
     runs-on: ubuntu-latest
