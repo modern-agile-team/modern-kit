@@ -34,6 +34,12 @@ nvm install
 nvm use
 ```
 
+- 저장소를 clone한 뒤, 그리고 `yarn.lock`이 바뀔 때마다 의존성을 설치해주세요.
+
+```shell
+yarn install
+```
+
 - 여러 워크스페이스에서 공통으로 사용하는 의존성은 [Yarn Catalogs](https://yarnpkg.com/features/catalogs)로 관리합니다. 중복 설치를 방지하고 모든 워크스페이스가 같은 버전을 공유하기 위함입니다.
   - 버전은 루트의 `.yarnrc.yml` `catalogs`에 정의되어 있으며, `package.json`에서는 버전 대신 `catalog:<이름>`으로 참조해주세요.
   - 버전 업데이트는 `.yarnrc.yml`에서만 수정한 뒤 `yarn install`을 실행해주세요.
@@ -50,7 +56,7 @@ nvm use
 - PR 생성 전에 아래 명령어로 **lint**, **typecheck**, **test**를 모두 통과했는지 확인해주세요.
 
 ```shell
-yarn eslint packages
+yarn eslint
 yarn typecheck
 yarn test
 ```
@@ -75,12 +81,7 @@ yarn build
 | 영어 훅 문서   | `docs/i18n/en/docusaurus-plugin-content-docs/current/react/hooks/useHookName.mdx` |
 
 - 문서 포맷은 기존 파일들을 참고해주세요. `.md`는 일반 문서, `.mdx`는 인터랙티브 예제가 포함된 문서에 사용합니다.
-- MDX 예제 컴포넌트를 작성하려면 사전에 패키지 빌드가 필요합니다.
-
-```shell
-# 패키지 빌드 (MDX 예제 작성 전 필수)
-yarn build
-```
+- MDX 예제 컴포넌트는 빌드된 패키지를 사용합니다. 개발 서버(`yarn start`)와 문서 빌드(`yarn build:docs`)가 필요한 패키지를 먼저 자동으로 빌드합니다.
 
 - 작업 중인 문서를 개발 서버에서 미리 확인할 수 있습니다.
 

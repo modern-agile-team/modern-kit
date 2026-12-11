@@ -20,9 +20,18 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
+          cache: 'yarn'
           registry-url: 'https://registry.npmjs.org'
       - name: install 🔨
         run: yarn install --immutable
+      # .turbo 캐시는 main(release)에서만 저장하고, 다른 워크플로우는 복원만 합니다.
+      - name: turbo cache 💾
+        uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
       - name: build 🔨
         run: yarn build:all
       - name: eslint 🚀

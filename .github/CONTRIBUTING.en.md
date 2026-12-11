@@ -34,6 +34,12 @@ nvm install
 nvm use
 ```
 
+- Install dependencies after cloning the repository and whenever `yarn.lock` changes.
+
+```shell
+yarn install
+```
+
 - Dependencies shared across workspaces are managed with [Yarn Catalogs](https://yarnpkg.com/features/catalogs). This prevents duplicate installs and keeps every workspace on the same version.
   - Versions are defined under `catalogs` in the root `.yarnrc.yml`. In `package.json`, reference them with `catalog:<name>` instead of a version.
   - To update a version, change it only in `.yarnrc.yml` and then run `yarn install`.
@@ -50,7 +56,7 @@ nvm use
 - Before creating a PR, make sure **lint**, **typecheck**, and **test** all pass.
 
 ```shell
-yarn eslint packages
+yarn eslint
 yarn typecheck
 yarn test
 ```
@@ -75,12 +81,7 @@ Documentation is managed in the `docs` folder at the root and is powered by [Doc
 | English hook doc | `docs/i18n/en/docusaurus-plugin-content-docs/current/react/hooks/useHookName.mdx` |
 
 - Refer to existing files for the document format. Use `.md` for plain documentation and `.mdx` for interactive example pages.
-- MDX example components require the packages to be built first.
-
-```shell
-# Build packages (required before writing MDX examples)
-yarn build
-```
+- MDX example components use the built packages. The dev server (`yarn start`) and the docs build (`yarn build:docs`) automatically build the required packages first.
 
 - You can preview your documentation in the dev server.
 

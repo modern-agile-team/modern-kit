@@ -204,13 +204,14 @@ SubPath를 사용하면 `flatten` **하나만** 로드됩니다. 이러한 차�
 - 모든 명령어는 **root(src) 폴더**에서 실행합니다.
 - 패키지 매니저: **Yarn Berry (v4+)**
 - Node 버전: **v24+**
+- 저장소를 clone한 뒤, 그리고 `yarn.lock`이 바뀔 때마다 `yarn install`로 의존성을 설치합니다.
 
 <br />
 
 ## 명령어
 
 ```shell
-yarn eslint packages
+yarn eslint
 ```
 
 모든 패키지의 **lint** 검사를 실행합니다.
@@ -231,7 +232,7 @@ yarn typecheck
 yarn build
 ```
 
-모든 패키지의 **빌드**와 함께 lint, test, typecheck를 순차적으로 실행합니다.
+모든 패키지의 **빌드**와 함께 lint, test, typecheck를 실행합니다. [Turborepo](https://turborepo.dev/)가 의존 관계에 맞춰 병렬로 실행하고, 변경되지 않은 작업은 캐시를 재사용합니다.
 
 <br />
 
