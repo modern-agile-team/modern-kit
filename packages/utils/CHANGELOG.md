@@ -1,5 +1,68 @@
 # @modern-kit/utils
 
+## 3.5.0
+
+### Minor Changes
+
+- [#1159](https://github.com/modern-agile-team/modern-kit/pull/1159) [`c660aeb`](https://github.com/modern-agile-team/modern-kit/commit/c660aeb9ed28a30bda034930cc0bf8198813ca7d) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): formatOrdinal/formatPhoneNumberInput 신규 함수 추가 - @ssi02014
+
+  - `formatOrdinal`: 0 이상의 정수에 영어 서수 접미사(`st`, `nd`, `rd`, `th`)를 붙입니다. (예: `1` → `'1st'`, `11` → `'11th'`)
+  - `formatPhoneNumberInput`: 입력 중인 전화번호에 입력한 만큼 하이픈을 붙입니다. (예: `'0101'` → `'010-1'`)
+
+- [#1138](https://github.com/modern-agile-team/modern-kit/pull/1138) [`e292dd2`](https://github.com/modern-agile-team/modern-kit/commit/e292dd22731b3bb7f70c404f2c8e1cb4d04696cd) Thanks [@ssi02014](https://github.com/ssi02014)! - feat: StorageManager/useLocalStorage/useSessionStorage throwOnError 옵션 추가 및 스토리지 훅 공통화 - @ssi02014
+
+- [#1162](https://github.com/modern-agile-team/modern-kit/pull/1162) [`53cdc8b`](https://github.com/modern-agile-team/modern-kit/commit/53cdc8bf5a845b2a4e01ce6e1d13ccb73f0f37a8) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): clipboard 함수 throwOnError 옵션·Promise 값 지원 및 호환성·에러 처리 개선 - @ssi02014
+
+  - `copyClipboardText`, `copyClipboardImage`: 복사할 값으로 `Promise` 를 받을 수 있습니다. 값을 기다리지 않고 `ClipboardItem` 에 넘겨, 사용자 동작 직후의 복사만 허용하는 Safari 에서도 비동기 값을 복사합니다.
+  - 모든 clipboard 함수에 `throwOnError` 옵션을 추가했습니다. `false` 면 실패 시 에러 대신 `null` 을 반환합니다.
+  - `copyFallbackClipboardText`: 복사 후 원래 포커스를 되돌리고, iOS 에서 화면이 확대되지 않도록 숨긴 입력란의 글자 크기를 지정합니다.
+  - ⚠️ 실패 시 에러를 `클립보드에 복사하는데 실패했습니다. message: ...` 형식으로 감싸서 던지고, 원본 에러(`NotAllowedError` 등)는 `error.cause` 에 담습니다. `console.error` 는 더 이상 출력하지 않습니다.
+  - ⚠️ `copyFallbackClipboardText`: `execCommand` 가 `false` 를 반환하면 복사에 실패한 것으로 보고 에러를 던집니다. (이전에는 값을 그대로 반환)
+  - ⚠️ `copyClipboardImage`: `toText` 옵션과 이미지를 텍스트로 복사하던 대체 동작을 제거했습니다. `clipboard.write` 를 지원하지 않는 환경에서는 에러를 던지며, 반환 타입이 `Blob | string` 에서 `Blob` 으로 바뀝니다.
+  - ⚠️ `readClipboardText`, `readClipboardContents`: 브라우저가 지원하지 않으면 지원하지 않는다는 에러를 던집니다.
+  - ⚠️ `@modern-kit/react` `useClipboard`: `copyImage` 의 `toText` 옵션을 제거했습니다. `copyText`, `copyImage` 는 `Promise` 값도 받습니다.
+
+- [#1161](https://github.com/modern-agile-team/modern-kit/pull/1161) [`888d502`](https://github.com/modern-agile-team/modern-kit/commit/888d5025e45ef0af9c5038233894db1170afe987) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): isIPad/isTablet/getDeviceType 신규 함수 추가 및 getOS/isMobile iPadOS 대응 - @ssi02014
+
+  - `isIPad`: iPad 인지 판별합니다. Mac 과 같은 UA 를 보내는 iPadOS 13+ Safari 도 터치 지원 여부로 판별합니다.
+  - `isTablet`: 태블릿인지 판별합니다. Android 데스크톱 사이트 모드의 큰 태블릿도 판별하고, 펼친 폴더블은 제외합니다.
+  - `getDeviceType`: 장치 종류(`'phone'` · `'tablet'` · `'desktop'` · `'server'`)를 반환합니다.
+  - ⚠️ `getOS`, `isMobile`, `isIOS`: Mac UA 이면서 터치를 지원하는 iPadOS Safari 를 iPad 로 판별합니다. 이 기기에서 `getOS` 는 `'web'` 대신 `'ios'`, `isMobile` · `isIOS` 는 `true` 를 반환합니다.
+
+- [#1160](https://github.com/modern-agile-team/modern-kit/pull/1160) [`f1a4ac9`](https://github.com/modern-agile-team/modern-kit/commit/f1a4ac9847a56d3d9c28c903dd613aa21b122547) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(utils): isEqual Date/RegExp 비교 지원 및 countBy/groupBy 결과를 프로토타입 없는 객체로 변경 - @ssi02014
+
+  - ⚠️ `isEqual`
+    - `Date` 는 시각(`getTime()`)으로, `RegExp` 는 `source` · `flags` 로 비교합니다. 이전에는 서로 다른 `Date` / `RegExp` 도 항상 같다고 판단했습니다.
+    - `Object.create(null)` 로 만든 객체와 일반 객체를 같은 타입으로 보고 내용을 비교합니다.
+    - `isEqual` 을 쓰는 `@modern-kit/react` 의 `usePreservedState`, `useDeepCompareEffect` 도 `Date` / `RegExp` 변경을 감지합니다.
+  - ⚠️ `countBy`, `groupBy`
+    - 결과 객체를 `Object.create(null)` 로 만들어 `toString`, `constructor`, `__proto__` 같은 키도 안전하게 집계·그룹화합니다. 이전에는 결과가 깨지거나 에러가 발생했습니다.
+    - 결과 객체에서 `.hasOwnProperty()` 를 직접 호출하면 에러가 발생합니다. `Object.hasOwn(result, key)` 또는 `key in result` 를 사용하세요.
+
+- [#1158](https://github.com/modern-agile-team/modern-kit/pull/1158) [`5eddd32`](https://github.com/modern-agile-team/modern-kit/commit/5eddd32525e67b979c50935f74a082da7c4198c8) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(utils): formatNumberWithCommas/formatNumberWithUnits/formatPhoneNumber 로직 개선 및 splitByLengths 추가 - @ssi02014
+
+  - ⚠️ `formatNumberWithCommas`
+    - 빈 문자열(공백만 있는 문자열 포함)은 `'0'` 대신 `''` 를 반환합니다.
+    - `Infinity` / `-Infinity` 는 에러를 던집니다.
+  - ⚠️ `formatNumberWithUnits`
+    - 먼저 반올림한 뒤 단위를 나눠, `19999.6` 이 `"1만 10,000"` 대신 `"2만"` 으로 포맷됩니다.
+    - `units` 를 작은 단위부터 넘기면 결과가 틀리던 문제를 수정했습니다. (정렬 전 `units` 를 사용하던 버그)
+    - 반올림한 값이 `0` 이면 `''` 대신 `'0'` 을 반환하고, 빈 문자열은 `''` 를 반환합니다.
+    - `commas: false` 에서도 소수점 끝의 0 을 표시하지 않습니다.
+    - `formatCurrencyKRWWithUnits` 도 같은 영향을 받습니다. (예: `0` → `'0원'`)
+  - ⚠️ `formatPhoneNumber`
+    - 마스킹 문자(`*`)를 유지합니다. (예: `'0101234****'` → `'010-1234-****'`)
+    - `050` 으로 시작하는 12자리 안심번호를 지원합니다. (`'0504-1234-5678'`)
+    - 형식에 맞지 않는 길이(입력 중인 번호, `+82` 국가번호, 너무 긴 번호 등)는 하이픈 없이 숫자와 `*` 만 반환합니다.
+  - `splitByLengths`: 문자열을 길이별로 나누는 신규 함수 추가
+
+- [#1163](https://github.com/modern-agile-team/modern-kit/pull/1163) [`b4f9902`](https://github.com/modern-agile-team/modern-kit/commit/b4f9902310e01beb45ec79d191fff2fded298118) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): share 카테고리 및 shareContent/shareFiles 신규 함수 추가 - @ssi02014
+
+  - `shareContent`: 텍스트·URL 을 Web Share API 로 공유하고, 지원하지 않는 환경(데스크톱 등)에서는 클립보드에 복사합니다. 결과는 `'success'` · `'copied'` · `'cancelled'` · `'failed'` 입니다.
+  - `shareFiles`: 파일을 Web Share API 로 공유합니다. 지원하지 않는 환경에서는 실패합니다.
+  - 사용자가 공유 시트를 닫은 경우(`AbortError`)는 실패가 아니므로 `'cancelled'` 를 반환하고, `throwOnError: false` 면 실패 시 에러 대신 `'failed'` 를 반환합니다.
+  - `@modern-kit/utils/share` 서브패스로도 가져올 수 있습니다.
+
 ## 3.4.0
 
 ### Minor Changes

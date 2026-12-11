@@ -1,5 +1,102 @@
 # @modern-kit/react
 
+## 3.2.0
+
+### Minor Changes
+
+- [#1138](https://github.com/modern-agile-team/modern-kit/pull/1138) [`e292dd2`](https://github.com/modern-agile-team/modern-kit/commit/e292dd22731b3bb7f70c404f2c8e1cb4d04696cd) Thanks [@ssi02014](https://github.com/ssi02014)! - feat: StorageManager/useLocalStorage/useSessionStorage throwOnError 옵션 추가 및 스토리지 훅 공통화 - @ssi02014
+
+- [#1153](https://github.com/modern-agile-team/modern-kit/pull/1153) [`04bff94`](https://github.com/modern-agile-team/modern-kit/commit/04bff948ba7d9a13cff4b6cb7d6bfc2258a68f83) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useEventListener VisualViewport 지원 및 useMediaQuery/useNetwork 개선 - @ssi02014
+
+  - `useEventListener`: `VisualViewport` 를 대상으로 받는 오버로드 추가
+  - `useMediaQuery`: `useSyncExternalStore` 로 구독하도록 변경
+    - `mediaQueryString` 이 바뀌면 새 쿼리의 결과를 반환하도록 수정
+    - 렌더링마다 `matchMedia` 리스너를 다시 등록하던 문제 수정
+    - 서버 렌더링·하이드레이션 중에는 `defaultValue` 를 반환
+  - `useNetwork`: 리렌더로 바뀐 `onlineAction` / `offlineAction` 이 호출되지 않던 문제 수정
+
+- [#1162](https://github.com/modern-agile-team/modern-kit/pull/1162) [`53cdc8b`](https://github.com/modern-agile-team/modern-kit/commit/53cdc8bf5a845b2a4e01ce6e1d13ccb73f0f37a8) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): clipboard 함수 throwOnError 옵션·Promise 값 지원 및 호환성·에러 처리 개선 - @ssi02014
+
+  - `copyClipboardText`, `copyClipboardImage`: 복사할 값으로 `Promise` 를 받을 수 있습니다. 값을 기다리지 않고 `ClipboardItem` 에 넘겨, 사용자 동작 직후의 복사만 허용하는 Safari 에서도 비동기 값을 복사합니다.
+  - 모든 clipboard 함수에 `throwOnError` 옵션을 추가했습니다. `false` 면 실패 시 에러 대신 `null` 을 반환합니다.
+  - `copyFallbackClipboardText`: 복사 후 원래 포커스를 되돌리고, iOS 에서 화면이 확대되지 않도록 숨긴 입력란의 글자 크기를 지정합니다.
+  - ⚠️ 실패 시 에러를 `클립보드에 복사하는데 실패했습니다. message: ...` 형식으로 감싸서 던지고, 원본 에러(`NotAllowedError` 등)는 `error.cause` 에 담습니다. `console.error` 는 더 이상 출력하지 않습니다.
+  - ⚠️ `copyFallbackClipboardText`: `execCommand` 가 `false` 를 반환하면 복사에 실패한 것으로 보고 에러를 던집니다. (이전에는 값을 그대로 반환)
+  - ⚠️ `copyClipboardImage`: `toText` 옵션과 이미지를 텍스트로 복사하던 대체 동작을 제거했습니다. `clipboard.write` 를 지원하지 않는 환경에서는 에러를 던지며, 반환 타입이 `Blob | string` 에서 `Blob` 으로 바뀝니다.
+  - ⚠️ `readClipboardText`, `readClipboardContents`: 브라우저가 지원하지 않으면 지원하지 않는다는 에러를 던집니다.
+  - ⚠️ `@modern-kit/react` `useClipboard`: `copyImage` 의 `toText` 옵션을 제거했습니다. `copyText`, `copyImage` 는 `Promise` 값도 받습니다.
+
+- [#1135](https://github.com/modern-agile-team/modern-kit/pull/1135) [`de3440a`](https://github.com/modern-agile-team/modern-kit/commit/de3440a30052626f1aa982754e2337147a6170b2) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useTimer 신규 훅 추가 - @ssi02014
+
+- [#1137](https://github.com/modern-agile-team/modern-kit/pull/1137) [`1ad6be0`](https://github.com/modern-agile-team/modern-kit/commit/1ad6be0a5f8013e1e5a3ad52f5a439a4abaf8dcd) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useCountdown 훅 추가 - @ssi02014
+
+- [#1154](https://github.com/modern-agile-team/modern-kit/pull/1154) [`b7cdee9`](https://github.com/modern-agile-team/modern-kit/commit/b7cdee93f11febfe61909edf8efc2554a7a3ca1a) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useHover pointer event 로 변경 및 useFocus 개선 - @ssi02014
+
+  - ⚠️ `useHover`, `useFocus`: 반환하는 `ref` 를 `RefObject` 에서 callback ref(`RefCallback`)로 변경
+    - 처음 렌더 이후에 나타난 요소도 감지합니다.
+    - `ref.current` 로 요소에 접근할 수 없습니다.
+  - `useHover`
+    - ⚠️ `mouseenter` / `mouseleave` 대신 `pointerenter` / `pointerleave` 를 사용하며, 기본으로 마우스 · 펜 입력만 hover 로 처리합니다. (`onEnter` / `onLeave` 인자 타입: `MouseEvent` → `PointerEvent`)
+    - `enableTouch` 옵션 추가: 탭하면 hover 상태가 되고 요소 바깥을 누르면 해제됩니다.
+    - hover 중에 요소가 DOM 에서 빠지면 `isHovered` 를 `false` 로 되돌립니다.
+  - `useFocus`
+    - 연결될 때 이미 포커스된 요소(`autoFocus` 등)는 `isFocus` 를 `true` 로 시작합니다.
+    - 포커스 중에 요소가 DOM 에서 빠지면 `isFocus` 를 `false` 로 되돌립니다.
+
+- [#1166](https://github.com/modern-agile-team/modern-kit/pull/1166) [`d36f027`](https://github.com/modern-agile-team/modern-kit/commit/d36f0279bd4d129f4cc9c7b6410accca52053817) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useMatchSegments 신규 훅 · Highlight 신규 컴포넌트 추가 - @ssi02014
+
+  - `useMatchSegments`: 텍스트를 검색어와 일치하는 위치에서 잘라, 텍스트 순서대로 `{ text, match }` 조각 배열을 반환하는 훅 추가
+    - 여러 검색어(배열) 지원, 긴 검색어 우선 일치, 정규식 특수문자는 글자 그대로 찾음
+    - `ignoreCase`(기본 `true`) · `matchAll`(기본 `true`) · `exactMatch`(기본 `false`) 옵션 제공
+    - `query` 배열을 렌더링마다 새로 만들어도 검색어가 같으면 같은 배열을 반환
+  - `Highlight`: 검색어와 일치하는 부분을 `<mark>`(또는 `as`로 지정한 요소)로 감싸 강조하는 컴포넌트 추가
+
+- [#1157](https://github.com/modern-agile-team/modern-kit/pull/1157) [`90c78bc`](https://github.com/modern-agile-team/modern-kit/commit/90c78bcc8705ac12889a1866f52f5088efa13754) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useFormattedInput 신규 훅 추가 - @ssi02014
+
+  - input 값을 포맷(쉼표, 하이픈 등)해 보여주면서 커서를 입력하던 자리에 유지하는 `useFormattedInput` 훅 추가
+  - 형식 문자를 지우면 지운 방향의 옆 글자를 대신 지웁니다. (예: `'1,|500'` 에서 Backspace → `'|500'`)
+  - controlled(`value` / `onValueChange`) · uncontrolled(`defaultValue` / `rawValue`) 모두 지원
+
+- [#1152](https://github.com/modern-agile-team/modern-kit/pull/1152) [`6a2ca8b`](https://github.com/modern-agile-team/modern-kit/commit/6a2ca8b935dee1cd59b46ae03d0e5c1c2cc15ad0) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useAsyncEffect AbortSignal 전달 및 usePreservedState 값 변경을 같은 렌더링에 반영 - @ssi02014
+
+  - `useAsyncEffect`: effectCallback 에 `AbortSignal` 을 전달하고, deps 변경·언마운트 시 이전 effect 의 signal 을 abort 합니다. abort 된 뒤 발생한 에러는 무시합니다.
+  - `useAsyncEffect`: `deps` 기본값(`[]`)을 제거해 `useEffect` 와 같이 생략하면 렌더링마다 실행됩니다. 마운트 시 한 번만 실행하려면 `[]` 를 전달해야 합니다.
+  - `usePreservedState`: 바뀐 값을 추가 렌더링 없이 같은 렌더링에서 반환하도록 수정
+
+- [#1156](https://github.com/modern-agile-team/modern-kit/pull/1156) [`d4e6252`](https://github.com/modern-agile-team/modern-kit/commit/d4e6252ab27da88e55f5b05d62235cf472f628c4) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useScrollLock 개선 및 ScrollLock 컴포넌트 추가 - @ssi02014
+
+  - ⚠️ `useScrollLock`: 인터페이스 변경
+    - 옵션: `{ autoLock }` → `{ enabled, target }`
+    - 반환값: `{ ref, lock, unlock }` → 없음(`void`). 잠글 요소는 `target` 에 ref 또는 요소를 돌려주는 함수로 전달하고, 잠금 여부는 `enabled` 로 제어합니다.
+  - `useScrollLock`
+    - 스크롤바가 사라지며 내용이 밀리지 않도록 스크롤바 너비만큼 오른쪽 여백을 더하고, 너비를 `REMOVED_BODY_SCROLL_BAR_SIZE_VAR` CSS 변수로 제공합니다.
+    - 잠근 동안 `overscroll-behavior: none` 을 적용합니다.
+    - `overflow` / `overscroll-behavior` 를 개별 속성(`-x`, `-y`)으로 저장·복구해, `overflow-y` 만 지정된 요소도 해제 시 원래 값으로 되돌립니다.
+    - 같은 대상을 여러 곳에서 잠그면 마지막 잠금이 풀릴 때 원래 스타일로 되돌립니다.
+  - `ScrollLock`: 렌더링돼 있는 동안 스크롤을 막는 컴포넌트 추가
+  - `REMOVED_BODY_SCROLL_BAR_SIZE_VAR` 상수 export
+
+- [#1155](https://github.com/modern-agile-team/modern-kit/pull/1155) [`693aa9a`](https://github.com/modern-agile-team/modern-kit/commit/693aa9a5a4a42b5020b535530fc266d3792071fd) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(react): useResizeObserver 인터페이스 변경 및 useElementSize 신규 훅 추가 - @ssi02014
+
+  - ⚠️ `useResizeObserver`: 인터페이스 변경
+    - 인자: `useResizeObserver(action?)` → `useResizeObserver({ action, box? })` (`action` 필수)
+    - 반환값: `{ ref, contentRect }` → `{ ref }`. 크기를 state 로 들고 있지 않아 리사이즈마다 다시 렌더링하지 않습니다. 크기가 필요하면 `useElementSize` 를 사용합니다.
+    - `ref` 를 `RefObject` 에서 callback ref 로 변경해, 처음 렌더 이후에 나타난 요소도 관찰합니다.
+    - `box` 옵션 추가 (`content-box` · `border-box` · `device-pixel-content-box`)
+    - 리렌더로 바뀐 `action` 이 호출되도록 수정
+  - `useElementSize`: 요소의 크기(`width`, `height`)를 반환하는 신규 훅 추가
+
+### Patch Changes
+
+- [#1151](https://github.com/modern-agile-team/modern-kit/pull/1151) [`c408211`](https://github.com/modern-agile-team/modern-kit/commit/c4082118ead859a8cfdab9b5e36a138d02baa9e3) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(react): StrictMode 에서 effect 훅들이 잘못 동작하던 문제 수정 - @ssi02014
+
+  - `useDidUpdateEffect`: StrictMode 에서 마운트 시 effect 가 실행되던 문제 수정
+  - `useConditionalEffect`: 렌더링 중 ref 를 변경하지 않도록 수정해, StrictMode 에서 조건 함수에 현재 deps 가 `prevDeps` 로 전달되어 effect 가 실행되지 않던 문제 수정 (`useDeepCompareEffect` 포함)
+  - `useOnceEffect`: `effectCallback` 이 반환한 cleanup 함수를 언마운트 시 호출하도록 수정
+
+- Updated dependencies [[`c660aeb`](https://github.com/modern-agile-team/modern-kit/commit/c660aeb9ed28a30bda034930cc0bf8198813ca7d), [`e292dd2`](https://github.com/modern-agile-team/modern-kit/commit/e292dd22731b3bb7f70c404f2c8e1cb4d04696cd), [`53cdc8b`](https://github.com/modern-agile-team/modern-kit/commit/53cdc8bf5a845b2a4e01ce6e1d13ccb73f0f37a8), [`888d502`](https://github.com/modern-agile-team/modern-kit/commit/888d5025e45ef0af9c5038233894db1170afe987), [`f1a4ac9`](https://github.com/modern-agile-team/modern-kit/commit/f1a4ac9847a56d3d9c28c903dd613aa21b122547), [`5eddd32`](https://github.com/modern-agile-team/modern-kit/commit/5eddd32525e67b979c50935f74a082da7c4198c8), [`b4f9902`](https://github.com/modern-agile-team/modern-kit/commit/b4f9902310e01beb45ec79d191fff2fded298118)]:
+  - @modern-kit/utils@3.5.0
+
 ## 3.1.1
 
 ### Patch Changes
