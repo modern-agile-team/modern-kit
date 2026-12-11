@@ -1,0 +1,188 @@
+import { useMatchSegments } from '@modern-kit/react';
+import { Fragment, useState } from 'react';
+
+# useMatchSegments
+
+A custom hook that splits `text` at the positions matching `query` and returns an array of segments in text order.
+
+Matched segments have `match: true`, the remaining segments between them have `match: false`, and joining every segment's `text` gives back the original text. Use it to render your own highlight markup for search results or autocomplete lists. If you only need to wrap the matches, use the [Highlight](../components/Highlight) component.
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useMatchSegments/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+interface MatchSegment {
+  text: string;
+  match: boolean;
+}
+
+interface UseMatchSegmentsOptions {
+  text: string;
+  query: string | string[] | readonly string[];
+  ignoreCase?: boolean;
+  matchAll?: boolean;
+  exactMatch?: boolean;
+}
+
+function useMatchSegments(options: UseMatchSegmentsOptions): MatchSegment[];
+```
+
+<br />
+
+### Options
+
+| Name | Type | Default | Description |
+| ---- | ---- | ------- | ----------- |
+| `text` | `string` | - | The whole text |
+| `query` | `string \| string[] \| readonly string[]` | - | Search terms to find. With an array, every term is found. |
+| `ignoreCase` | `boolean` | `true` | Whether to match case-insensitively |
+| `matchAll` | `boolean` | `true` | Whether to find every match. If `false`, only the first match in the text counts. |
+| `exactMatch` | `boolean` | `false` | Whether to count a match only when no letter or digit is attached before or after it |
+
+<br />
+
+### Returns
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| `text` | `string` | The segment string |
+| `match` | `boolean` | Whether the segment matches a search term |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- Leading and trailing whitespace of search terms is ignored, and empty terms are not searched.
+- Regular expression special characters (`(`, `+`, etc.) are matched literally.
+- With multiple search terms, longer terms are matched first. (e.g. `['아이폰', '아이폰 15']` → `'아이폰 15'` matches first)
+- Empty segments are not created, and consecutive `match: false` segments are merged into one.
+- `exactMatch` treats every letter (including Hangul), digit, and `_` as a word character. Whitespace, symbols, and the start and end of the text count as not attached.
+:::
+
+<br />
+
+:::tip Memoization
+- Even if the `query` array is recreated on every render (e.g. `keyword.split(' ')`), the same array is returned without recomputing as long as the search terms are the same.
+:::
+
+<br />
+
+## Usage
+
+### Basic Usage
+
+```tsx title="typescript"
+import { useMatchSegments } from '@modern-kit/react';
+
+const segments = useMatchSegments({ text: '아이폰 15 프로', query: '15' });
+// [{ text: '아이폰 ', match: false }, { text: '15', match: true }, { text: ' 프로', match: false }]
+```
+
+<br />
+
+### Rendering Highlight Markup
+
+```tsx title="typescript"
+import { useMatchSegments } from '@modern-kit/react';
+import { Fragment } from 'react';
+
+const ProductName = ({ name, keyword }: { name: string; keyword: string }) => {
+  const segments = useMatchSegments({ text: name, query: keyword });
+
+  return (
+    <p>
+      {segments.map((segment, index) =>
+        segment.match ? (
+          <strong key={index}>{segment.text}</strong>
+        ) : (
+          <Fragment key={index}>{segment.text}</Fragment>
+        )
+      )}
+    </p>
+  );
+};
+```
+
+<br />
+
+### Finding Each Word
+
+Passing the words split by spaces as an array finds every word.
+
+```tsx title="typescript"
+const segments = useMatchSegments({ text: name, query: keyword.split(' ') });
+```
+
+<br />
+
+### Example
+
+export const PRODUCTS = [
+  '아이폰 15 프로 256GB 미개봉',
+  '아이폰 케이스 (15 프로용)',
+  '갤럭시 S24+ 512GB',
+  'iPhone 14 Pro 배터리 92%',
+];
+
+export const ProductName = ({ name, query }) => {
+  const segments = useMatchSegments({ text: name, query });
+
+  return (
+    <li>
+      {segments.map((segment, index) =>
+        segment.match ? (
+          <strong key={index} style={{ color: '#ff5058' }}>
+            {segment.text}
+          </strong>
+        ) : (
+          <Fragment key={index}>{segment.text}</Fragment>
+        )
+      )}
+    </li>
+  );
+};
+
+export const Example = () => {
+  const [keyword, setKeyword] = useState('아이폰 프로');
+  const [splitWords, setSplitWords] = useState(true);
+
+  return (
+    <div>
+      <input
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        placeholder="Search"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <label style={{ marginLeft: '8px' }}>
+        <input
+          type="checkbox"
+          checked={splitWords}
+          onChange={(e) => setSplitWords(e.target.checked)}
+        />
+        Find each word
+      </label>
+      <ul>
+        {PRODUCTS.map((product) => (
+          <ProductName
+            key={product}
+            name={product}
+            query={splitWords ? keyword.split(' ') : keyword}
+          />
+        ))}
+      </ul>
+      <p>🧪 Change the search term or toggle 'Find each word'.</p>
+      <p>💡 Key point: only the matched segments are rendered in bold red.</p>
+    </div>
+  );
+};
+
+<Example />

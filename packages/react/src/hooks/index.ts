@@ -38,6 +38,7 @@ export * from './useIsomorphicLayoutEffect';
 export * from './useKeyDown';
 export * from './useLocalStorage';
 export * from './useManualTimeout';
+export * from './useMatchSegments';
 export * from './useMediaQuery';
 export * from './useMergeRefs';
 export * from './useMouse';
