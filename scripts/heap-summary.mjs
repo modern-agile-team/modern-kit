@@ -1,7 +1,7 @@
 // 사용법: yarn vitest run --logHeapUsage --reporter=verbose 2>&1 | node heap-summary.mjs
 import { createInterface } from 'node:readline';
 
-// lerna / vitest 출력의 ANSI 색상 코드를 제거합니다.
+// vitest 출력의 ANSI 색상 코드를 제거합니다.
 const stripAnsi = (text) => text.replace(/\x1b\[[0-9;]*m/g, '');
 const formatMb = (mb) => `${String(mb).padStart(4)}MB`;
 

@@ -17,9 +17,17 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
+          cache: 'yarn'
           registry-url: 'https://registry.npmjs.org'
       - name: install 🔨
         run: yarn install --immutable
+      - name: turbo cache restore 💾
+        uses: actions/cache/restore@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
       - name: build 🔨
         run: yarn build:all
       - name: heap usage 📊

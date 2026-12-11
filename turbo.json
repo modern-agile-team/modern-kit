@@ -1,0 +1,61 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "envMode": "loose",
+  "cacheMaxSize": "1GB",
+  "globalDependencies": [
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "scripts/build.utils.mjs",
+    ".nvmrc"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.spec.*",
+        "!**/*.test-d.ts",
+        "!**/*.bench.ts",
+        "!*.md"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test:run": {
+      "dependsOn": ["^build"],
+      "env": ["TZ"],
+      "outputs": ["coverage/**"]
+    },
+    "@modern-kit/types#test:run": {
+      "dependsOn": ["^build"],
+      "env": ["TZ"],
+      "outputs": []
+    },
+    "eslint": {},
+    "build:docs": {
+      "dependsOn": ["^build"],
+      "outputs": ["build/**"]
+    },
+    "publish:docs": {
+      "dependsOn": ["build:docs"],
+      "cache": false
+    },
+    "start": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "start:ko": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "start:en": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

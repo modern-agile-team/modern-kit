@@ -24,8 +24,8 @@
   "scripts": {
     "test": "vitest --typecheck",
     "test:run": "vitest run --typecheck",
-    "typecheck": "tsc",
-    "build": "rm -rf dist && yarn typecheck --emitDeclarationOnly",
+    "typecheck": "tsc --noEmit",
+    "build": "rm -rf dist && tsc --emitDeclarationOnly",
     "eslint": "eslint"
   },
   "publishConfig": {

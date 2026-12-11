@@ -5,10 +5,8 @@
 !.yarn/sdks
 !.yarn/versions
 
-# Swap the comments on the following lines if you don't wish to use zero-installs
-# Documentation here: https://yarnpkg.com/features/zero-installs
-!.yarn/cache
-#.pnp.*
+# Yarn PnP 산출물 (zero-install 미사용, yarn install 로 생성)
+.pnp.*
 
 dist
 esm
@@ -19,6 +17,9 @@ build
 *.map
 *.log
 *.DS_Store
+
+# turborepo
+.turbo
 
 node_modules
 junit.xml

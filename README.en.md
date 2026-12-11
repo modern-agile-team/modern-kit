@@ -224,13 +224,14 @@ With SubPath, **only `flatten`** is loaded. This difference can also impact dev 
 - All commands are run from the **root(src) directory**.
 - Package manager: **Yarn Berry (v4+)**
 - Node version: **v24+**
+- Run `yarn install` after cloning the repository and whenever `yarn.lock` changes.
 
 <br />
 
 ## Commands
 
 ```shell
-yarn eslint packages
+yarn eslint
 ```
 
 Runs **lint** checks across all packages.
@@ -251,7 +252,7 @@ Runs **type checking** across all packages.
 yarn build
 ```
 
-Runs **build** for all packages, along with lint, test, and typecheck in sequence.
+Runs **build** for all packages, along with lint, test, and typecheck. [Turborepo](https://turborepo.dev/) runs them in parallel according to their dependencies and reuses the cache for unchanged tasks.
 
 <br />
 
