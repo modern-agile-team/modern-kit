@@ -7,7 +7,7 @@ A hook that can call specific action functions when the target element assigned 
 
 Setting the `calledOnce` option to `true` allows `onIntersectStart` and `onIntersectEnd` to each be called only once.
 
-The `enabled` option controls whether the `onIntersect*` callback functions are invoked. If `false`, they will not execute even when the target element is exposed in the Viewport.
+The `enabled` option controls whether the `onIntersect*` callback functions are invoked. If `false`, they will not execute even when the target element is exposed in the Viewport. When it becomes `true` again, a target element that is already exposed is treated as newly entering and `onIntersectStart` is called.
 
 Intersection Observer options can be configured (see `Remarks` below).
 
