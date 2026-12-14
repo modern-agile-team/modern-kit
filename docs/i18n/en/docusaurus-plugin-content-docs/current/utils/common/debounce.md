@@ -4,7 +4,7 @@ Creates a debounced function.
 
 The debounced function delays execution of the provided function until `wait` milliseconds have elapsed since the last time it was called.
 
-On consecutive calls, the previous call is cancelled and a new timer starts.
+By default, each consecutive call restarts the wait, and once the calls stop the function runs once with the arguments of the last call. With `maxWait`, it also runs every time `maxWait` has passed since the last invocation, even while calls keep coming.
 
 <br />
 
