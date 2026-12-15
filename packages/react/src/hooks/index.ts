@@ -25,6 +25,7 @@ export * from './useFocus';
 export * from './useForceUpdate';
 export * from './useFormattedInput';
 export * from './useGeolocation';
+export * from './useHideKeyboardOnScroll';
 export * from './useHistoryState';
 export * from './useHover';
 export * from './useIdle';
