@@ -125,7 +125,7 @@ describe('useDebounce', () => {
     vi.advanceTimersByTime(DELAY_TIME / 10); //5ms
 
     // debounce는 기본적으로 호출되면 대기 시간이 초기화됩니다.
-    // maxWait 옵션은 연속적인 호출이 발생하더라도 첫 호출 기준으로 최대 대기 시간이 지나면 강제로 함수가 실행됩니다.
+    // maxWait 옵션은 연속적인 호출이 발생하더라도 마지막 실행(처음에는 첫 호출)으로부터 최대 대기 시간이 지나면 강제로 함수가 실행됩니다.
     expect(mockFn).toHaveBeenCalledTimes(1);
   });
 

@@ -12,21 +12,20 @@ type DebounceReturnType<T extends (...args: any) => any> = ReturnType<
  * @description 주어진 콜백 함수를 `디바운스(지연)` 처리하여 특정 시간 동안 반복 호출을 방지하는 훅입니다.
  *
  * 콜백 함수는 마지막으로 호출된 시점으로부터 `wait` 밀리초가 경과할 때까지 실행이 지연됩니다.
- * - 연속 호출 시 이전 호출은 취소되고 새로운 타이머가 시작됩니다.
+ * - 기본 설정에서는 연속 호출 시 대기 시간이 다시 시작되고, 호출이 멈추면 마지막 호출의 인자로 한 번만 실행됩니다.
  *
  * @template T - 콜백 함수 타입입니다.
  * @param {DebounceParameters[0]} callback - 디바운스할 콜백 함수입니다.
  * @param {DebounceParameters[1]} wait - 지연시킬 시간(밀리초)입니다.
  * @param {DebounceParameters[2]} options - 디바운스 동작과 관련된 옵션 객체입니다.
- * @param {number} options.maxWait - 최대 대기 시간(밀리초)입니다.
- * debounce는 기본적으로 호출되면 대기 시간이 초기화됩니다. maxWait 옵션은 연속적인 호출이 발생하더라도 첫 호출 기준으로 최대 대기 시간이 지나면 강제로 함수가 실행됩니다.
+ * @param {number} options.maxWait - 최대 대기 시간(밀리초)입니다. 연속 호출이 이어져도 마지막 실행으로부터 이 시간이 지날 때마다 실행합니다.
  * @param {boolean} options.leading - 첫 번째 호출을 실행할지 여부입니다.
  * @param {boolean} options.trailing - 마지막 호출을 실행할지 여부입니다.
  * @param {AbortSignal} options.signal - 디바운스된 함수를 취소하기 위한 선택적 AbortSignal입니다.
  *
  * @returns {DebouncedFunction<F>} `cancel` 메서드가 포함된 새로운 디바운스된 함수를 반환합니다.
  * - `cancel` 메서드는 디바운스된 함수의 대기 중인 실행을 취소합니다.
- * - `flush` 메서드는 대기 중인 실행이 있는 경우 디바운스된 함수를 즉시 실행합니다.
+ * - `flush` 메서드는 대기 중인 실행이 있는 경우 디바운스된 함수를 즉시 실행합니다. `trailing`이 `false`면 실행하지 않고 취소합니다.
  *
  * @example
  * const debouncedFunction = useDebounce(callback, 1000);
