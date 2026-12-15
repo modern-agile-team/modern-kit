@@ -35,6 +35,7 @@ export * from './useInterval';
 export * from './useIsClient';
 export * from './useIsMounted';
 export * from './useIsomorphicLayoutEffect';
+export * from './useKeyboardStatus';
 export * from './useKeyDown';
 export * from './useLocalStorage';
 export * from './useManualTimeout';

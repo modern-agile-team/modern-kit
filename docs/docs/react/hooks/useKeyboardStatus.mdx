@@ -1,0 +1,109 @@
+import { useKeyboardStatus } from '@modern-kit/react';
+
+# useKeyboardStatus
+
+모바일(iOS, Android)에서 가상 키보드의 상태를 추적하는 커스텀 훅입니다.
+
+키보드가 움직이기 시작한 시점은 입력 요소의 `focusin`/`focusout`으로, 다 움직인 시점은 화면 높이 변화로 감지합니다.
+
+<br />
+
+## Code
+
+[🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useKeyboardStatus/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+type KeyboardStatus =
+  | 'idle'
+  | 'keyboardUpStart'
+  | 'keyboardUpEnd'
+  | 'keyboardDownStart'
+  | 'keyboardDownEnd';
+
+function useKeyboardStatus(): KeyboardStatus;
+```
+
+<br />
+
+### Returns
+
+| Value | Description |
+| ----- | ----------- |
+| `idle` | 초기 상태 또는 iOS, Android가 아닌 환경 |
+| `keyboardUpStart` | 키보드가 올라가기 시작한 상태 |
+| `keyboardUpEnd` | 키보드가 다 올라온 상태 |
+| `keyboardDownStart` | 키보드가 내려가기 시작한 상태 |
+| `keyboardDownEnd` | 키보드가 다 내려간 상태 |
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- **감지 방식**
+  - iOS, Android Chrome 108 이상: `window.innerHeight`와 `window.visualViewport` 높이의 차이로 감지합니다. Android Chrome에서 `interactive-widget` 값이 `resizes-content`, `overlays-content`이면 아래 방식을 사용합니다.
+  - 그 외 Android: 입력 요소에 포커스가 없을 때의 `window.innerHeight`를 기준으로, 그보다 얼마나 줄었는지로 감지합니다. 화면을 회전하면 기준을 다시 잽니다.
+  - Android WebView도 Chrome 버전과 `interactive-widget` 값으로만 구분합니다.
+  - 주소창이 나타나거나 사라지는 변화와 구분하기 위해, 높이 차이가 150px보다 클 때만 키보드가 올라온 것으로 봅니다.
+- **감지하지 못하는 경우**
+  - 키보드가 올라올 때 `window.innerHeight`도 함께 줄어드는 Chrome 108 이상의 Android WebView에서는 기본 설정으로 감지하지 못합니다. viewport 메타 태그에 `interactive-widget=resizes-content`를 지정하세요.
+  - `window.innerHeight`로 감지하는 Android에서 입력 요소에 포커스가 있는 채로 마운트하거나 회전하면, 포커스가 풀릴 때까지 높이로 감지하지 않습니다. 입력 요소보다 먼저 마운트되는 상위 컴포넌트에서 호출하세요.
+  - 화면을 확대하면 `window.visualViewport`의 높이가 줄어 키보드가 올라온 것으로 잘못 볼 수 있습니다.
+- **화면을 벗어날 때**
+  - 키보드가 열린 채 화면을 벗어나면(탭 전환, 앱 전환 등) 입력 요소의 포커스를 해제합니다.
+:::
+
+<br />
+
+## Usage
+
+### 기본 사용법
+
+```tsx title="typescript"
+import { useKeyboardStatus } from '@modern-kit/react';
+
+const CommentForm = () => {
+  const keyboardStatus = useKeyboardStatus();
+  const isKeyboardOpen = keyboardStatus === 'keyboardUpEnd';
+
+  return (
+    <form>
+      <textarea />
+      {!isKeyboardOpen && <BottomNavigation />}
+    </form>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const keyboardStatus = useKeyboardStatus();
+
+  return (
+    <div>
+      <input
+        placeholder="입력창"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <p>keyboardStatus: {keyboardStatus}</p>
+      <p>🧪 모바일 기기에서 입력창을 눌러 보세요. (데스크톱에서는 항상 idle)</p>
+      <p>💡 핵심: 키보드가 올라오고 내려가는 시작과 끝을 구분합니다.</p>
+    </div>
+  );
+};
+
+<Example />
+
+<br />
+
+## References
+
+- [Viewport resize behavior - Chrome for Developers](https://developer.chrome.com/blog/viewport-resize-behavior)
+- [VisualViewport - MDN](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
