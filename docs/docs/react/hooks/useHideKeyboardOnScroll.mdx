@@ -1,0 +1,99 @@
+import { useHideKeyboardOnScroll } from '@modern-kit/react';
+
+# useHideKeyboardOnScroll
+
+모바일(iOS, Android)에서 키보드가 올라온 채로 화면을 위아래로 끌면 키보드를 내리는 커스텀 훅입니다.
+
+포커스된 입력 요소(텍스트 계열 `input`, `textarea`, `contenteditable`)를 blur 해서 내립니다.
+
+<br />
+
+## Code
+
+[🔗 실제 구현 코드 확인](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useHideKeyboardOnScroll/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+function useHideKeyboardOnScroll(): void;
+```
+
+<br />
+
+## Remarks
+
+:::caution 주의사항
+- **호출 위치**
+  - 내부에서 [useKeyboardStatus](./useKeyboardStatus)를 사용합니다. 애플리케이션 최상단에서 한 번만 호출하세요.
+- **키보드를 내리는 조건**
+  - 키보드가 다 올라온 뒤(`keyboardUpEnd`)에만 동작합니다.
+  - scroll 이벤트가 아니라 터치 이동으로 판단하므로, 스크롤할 내용이 없는 화면에서도 끌면 내려갑니다.
+  - 터치 시작 위치에서 처음 10px를 넘게 움직였을 때 한 번만 방향을 정하고, 세로 이동이 가로 이동보다 작지 않으면 내립니다.
+  - 키보드가 다 올라오기 전에 시작한 터치는 그 뒤 첫 이동 위치부터 거리를 잽니다.
+- **키보드를 내리지 않는 경우**
+  - 처음 움직인 방향이 가로이면(캐러셀 스와이프 등) 그 터치가 끝날 때까지 내리지 않습니다.
+  - 내용이 스크롤되는 `textarea`, `contenteditable`에서 시작한 터치로는 내리지 않습니다. 입력 요소의 높이를 내용만큼 늘리고 바로 감싼 요소를 스크롤하는 경우도 포함합니다.
+  - 포커스된 요소나 그 조상에 `data-keep-keyboard` 속성이 있으면 내리지 않습니다.
+:::
+
+<br />
+
+## Usage
+
+### 기본 사용법
+
+애플리케이션 최상단에서 한 번 호출하면 모든 화면에 적용됩니다.
+
+```tsx title="typescript"
+import { useHideKeyboardOnScroll } from '@modern-kit/react';
+
+const App = () => {
+  useHideKeyboardOnScroll();
+
+  return <Router />;
+};
+```
+
+<br />
+
+### 특정 입력 요소나 영역 제외하기
+
+`data-keep-keyboard` 속성을 입력 요소나 감싼 영역에 추가합니다.
+
+```tsx title="typescript"
+const Example = () => {
+  return (
+    <>
+      <input data-keep-keyboard />
+
+      <form data-keep-keyboard>
+        <input />
+        <textarea />
+      </form>
+    </>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  useHideKeyboardOnScroll();
+
+  const inputStyle = { display: 'block', width: '100%', padding: '8px', fontSize: '16px', marginBottom: '8px' };
+
+  return (
+    <div>
+      <input placeholder="끌면 키보드가 내려갑니다." style={inputStyle} />
+      <input data-keep-keyboard placeholder="끌어도 키보드가 유지됩니다." style={inputStyle} />
+      <p>🧪 모바일 기기에서 입력창을 누른 뒤 화면을 위아래로 끌어 보세요. (데스크톱에서는 동작하지 않습니다)</p>
+      <p>💡 핵심: data-keep-keyboard 속성이 있는 입력창은 키보드가 유지됩니다.</p>
+    </div>
+  );
+};
+
+<Example />
