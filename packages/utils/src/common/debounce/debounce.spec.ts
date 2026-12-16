@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { debounce } from '.';
 
 beforeEach(() => {
-  // https://github.com/testing-library/user-event/issues/833#issuecomment-1725364780
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.useFakeTimers();
 });
 
 afterEach(() => {
@@ -84,25 +83,49 @@ describe('debounce', () => {
     expect(func).toHaveBeenCalledWith('test', 123);
   });
 
-  it('maxWait 옵션을 사용해 최대 대기 시간을 설정할 수 있어야 한다', async () => {
+  it('호출이 이어져도 마지막 실행으로부터 maxWait마다 실행해야 합니다', () => {
+    const func = vi.fn();
+    // maxWait이 wait보다 작아도 그대로 쓴다.
+    const debouncedFunc = debounce(func, DELAY_TIME, { maxWait: 25 });
+
+    // wait보다 짧은 10ms 간격으로 100ms 동안 호출
+    for (let time = 0; time < 100; time += 10) {
+      debouncedFunc();
+      vi.advanceTimersByTime(10);
+    }
+
+    // 25, 50, 75, 100ms
+    expect(func).toHaveBeenCalledTimes(4);
+  });
+
+  it('leading과 maxWait을 함께 쓰면 첫 호출을 바로 실행하고 이후 maxWait마다 실행해야 합니다', () => {
     const func = vi.fn();
     const debouncedFunc = debounce(func, DELAY_TIME, {
-      maxWait: DELAY_TIME / 2, // 25ms
+      leading: true,
+      maxWait: 100,
     });
 
     debouncedFunc();
-    vi.advanceTimersByTime(DELAY_TIME / 5); // 10ms
-    expect(func).toHaveBeenCalledTimes(0);
+    expect(func).toHaveBeenCalledTimes(1);
 
-    debouncedFunc();
-    vi.advanceTimersByTime(DELAY_TIME / 5); // 10ms
-    expect(func).toHaveBeenCalledTimes(0);
+    for (let time = 0; time < 200; time += 10) {
+      vi.advanceTimersByTime(10);
+      debouncedFunc();
+    }
 
-    debouncedFunc();
-    vi.advanceTimersByTime(DELAY_TIME / 10); //5ms
+    // 0, 100, 200ms
+    expect(func).toHaveBeenCalledTimes(3);
+  });
 
-    // debounce는 기본적으로 호출되면 대기 시간이 초기화됩니다.
-    // maxWait 옵션은 연속적인 호출이 발생하더라도 첫 호출 기준으로 최대 대기 시간이 지나면 강제로 함수가 실행됩니다.
+  it('flush하면 대기 중인 실행을 바로 실행해야 합니다', () => {
+    const func = vi.fn();
+    const debouncedFunc = debounce(func, DELAY_TIME);
+
+    debouncedFunc('a');
+    debouncedFunc.flush();
+    expect(func).toHaveBeenCalledExactlyOnceWith('a');
+
+    vi.advanceTimersByTime(DELAY_TIME);
     expect(func).toHaveBeenCalledTimes(1);
   });
 
@@ -169,23 +192,22 @@ describe('debounce', () => {
     expect(func).toHaveBeenCalledTimes(0);
   });
 
-  it('AbortSignal에 의해 중단된 경우 디바운스된 함수를 호출하지 않아야 한다', async () => {
+  it('signal이 abort되면 대기 중인 실행을 버리고 이후 호출도 무시해야 합니다', () => {
     const func = vi.fn();
     const controller = new AbortController();
-    const signal = controller.signal;
-
-    controller.abort();
-
-    const debouncedFunc = debounce(func, DELAY_TIME, { signal });
+    const debouncedFunc = debounce(func, DELAY_TIME, {
+      signal: controller.signal,
+    });
 
     debouncedFunc();
-
+    controller.abort();
+    debouncedFunc();
     vi.advanceTimersByTime(DELAY_TIME);
 
     expect(func).not.toHaveBeenCalled();
   });
 
-  it('AbortSignal 이벤트 리스너가 중복으로 추가되지 않아야 한다', async () => {
+  it('AbortSignal 이벤트 리스너가 중복으로 추가되지 않아야 한다', () => {
     const func = vi.fn();
     const controller = new AbortController();
     const signal = controller.signal;
@@ -196,7 +218,7 @@ describe('debounce', () => {
     debouncedFunc();
     debouncedFunc();
 
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    vi.advanceTimersByTime(DELAY_TIME);
 
     expect(func).toHaveBeenCalledTimes(1);
 

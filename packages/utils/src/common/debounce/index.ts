@@ -15,21 +15,20 @@ interface DebouncedFunction<F extends (...args: any[]) => void> {
  * @description 디바운스된 함수를 생성합니다.
  *
  * 디바운스된 함수는 마지막으로 호출된 시점으로부터 `wait` 밀리초가 경과할 때까지 제공된 함수의 실행을 지연시킵니다.
- * - 연속 호출 시 이전 호출은 취소되고 새로운 타이머가 시작됩니다.
+ * - 기본 설정에서는 연속 호출 시 대기 시간이 다시 시작되고, 호출이 멈추면 마지막 호출의 인자로 한 번만 실행됩니다.
  *
  * @template F - 함수의 타입입니다.
  * @param {F} func - 디바운스할 함수입니다.
  * @param {number} wait - 지연시킬 시간(밀리초)입니다.
- * @param {DebounceOptions} options - 옵션 객체입니다.
- * @param {number} options.maxWait - 최대 대기 시간(밀리초)입니다.
- * debounce는 기본적으로 호출되면 대기 시간이 초기화됩니다. maxWait 옵션은 연속적인 호출이 발생하더라도 첫 호출 기준으로 최대 대기 시간이 지나면 강제로 함수가 실행됩니다.
- * @param {boolean} options.leading - 첫 번째 호출을 실행할지 여부입니다.
- * @param {boolean} options.trailing - 마지막 호출을 실행할지 여부입니다.
- * @param {AbortSignal} options.signal - 디바운스된 함수를 취소하기 위한 선택적 AbortSignal입니다.
+ * @param {DebounceOptions} [options] - 옵션 객체입니다.
+ * @param {number} [options.maxWait] - 최대 대기 시간(밀리초)입니다. 호출이 계속 이어져도 마지막 실행으로부터 `maxWait`이 지날 때마다 실행합니다.
+ * @param {boolean} [options.leading=false] - 연속 호출의 첫 호출을 바로 실행할지 여부입니다.
+ * @param {boolean} [options.trailing=true] - 호출이 멈춘 뒤 마지막 호출을 실행할지 여부입니다.
+ * @param {AbortSignal} [options.signal] - abort되면 대기 중인 실행을 취소하고, 이후 호출을 무시합니다.
  *
- * @returns {DebouncedFunction<F>} `cancel` 메서드가 포함된 새로운 디바운스된 함수를 반환합니다.
- * - `cancel` 메서드는 디바운스된 함수의 대기 중인 실행을 취소합니다.
- * - `flush` 메서드는 대기 중인 실행이 있는 경우 디바운스된 함수를 즉시 실행합니다.
+ * @returns {DebouncedFunction<F>} `cancel`·`flush` 메서드가 포함된 새로운 디바운스된 함수를 반환합니다.
+ * - `cancel`: 디바운스된 함수의 대기 중인 실행을 취소합니다.
+ * - `flush`: 대기 중인 실행이 있는 경우 디바운스된 함수를 즉시 실행합니다. `trailing`이 `false`면 실행하지 않고 취소합니다.
  *
  * @example
  * const debouncedFunction = debounce(func, 1000);
@@ -49,136 +48,112 @@ interface DebouncedFunction<F extends (...args: any[]) => void> {
 export function debounce<F extends (...args: any[]) => void>(
   func: F,
   wait: number,
-  options: DebounceOptions = {}
+  { signal, leading = false, trailing = true, maxWait }: DebounceOptions = {}
 ): DebouncedFunction<F> {
-  let pendingThis: any = undefined;
+  let pendingThis: unknown;
   let pendingArgs: Parameters<F> | null = null;
-  let pendingAt: number | null = null;
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  const { signal, leading = false, trailing = true, maxWait } = options;
+  // 연속 호출이 이어지는지(wait)와 다음 강제 실행 시점(maxWait)을 판단하는 기준
+  let lastCallTime: number | null = null;
+  let lastInvokeTime = 0;
 
-  /**
-   * @description 대기 중인 함수를 실행합니다.
-   *
-   * pendingArgs가 존재하는 경우에만 함수를 실행하고(즉, debounced 함수가 호출된 경우), 실행 후에는 관련 상태를 초기화합니다.
-   */
-  const invoke = () => {
-    if (pendingArgs != null) {
-      func.apply(pendingThis, pendingArgs);
-      pendingThis = undefined;
-      pendingArgs = null;
-      pendingAt = null;
-    }
-  };
+  // 대기 중인 호출이 있을 때만 실행하고, 실행 시각을 기록합니다.
+  const invoke = (time: number) => {
+    if (pendingArgs === null) return;
 
-  /**
-   * @description 타이머가 종료될 때 호출되는 함수입니다.
-   *
-   * trailing 옵션이 true인 경우 대기 중인 함수를 실행하고, 모든 상태를 초기화합니다.
-   */
-  const onTimerEnd = () => {
-    if (trailing) {
-      invoke();
-    }
-    cancel();
-  };
-
-  /**
-   * @description 다음 디바운스 실행까지의 대기 시간을 계산하고 반환합니다.
-   *
-   * maxWait 옵션은 함수가 실행되지 않고 대기할 수 있는 최대 시간을 제한합니다.
-   * 예를 들어, wait이 100ms이고 maxWait이 300ms인 경우:
-   * - 연속적인 호출이 발생하더라도 첫 호출로부터 300ms가 지나면 강제로 함수가 실행됩니다
-   * - 이는 함수가 너무 오랫동안 실행되지 않는 것을 방지합니다
-   */
-  const getWaitTime = () => {
-    if (typeof maxWait === 'number' && pendingAt != null) {
-      const timeSinceFirstCall = Date.now() - pendingAt;
-      const remainingMaxWait = maxWait - timeSinceFirstCall;
-
-      if (remainingMaxWait <= 0) {
-        onTimerEnd();
-        return;
-      }
-
-      return Math.min(wait, remainingMaxWait);
-    }
-
-    return wait;
-  };
-
-  /**
-   * @description 디바운스 타이머를 스케줄링합니다.
-   *
-   * 기존 타이머가 있다면 취소하고, 새로운 타이머를 설정합니다.
-   * getWaitTime()을 통해 계산된 대기 시간 후에 onTimerEnd를 실행합니다.
-   */
-  const schedule = () => {
-    if (timeoutId != null) {
-      clearTimeout(timeoutId);
-    }
-
-    const waitTime = getWaitTime();
-
-    timeoutId = setTimeout(() => {
-      timeoutId = null;
-      onTimerEnd();
-    }, waitTime);
-  };
-
-  /**
-   * @description 현재 실행 중인 타이머를 취소합니다.
-   *
-   * 타이머가 존재하는 경우 clearTimeout으로 취소하고
-   * timeoutId를 null로 초기화합니다.
-   */
-  const cancelTimer = () => {
-    if (timeoutId != null) {
-      clearTimeout(timeoutId);
-      timeoutId = null;
-    }
-  };
-
-  /**
-   * @description 디바운스된 함수를 취소합니다.
-   */
-  const cancel = () => {
-    cancelTimer();
+    const thisArg = pendingThis;
+    const args = pendingArgs;
     pendingThis = undefined;
     pendingArgs = null;
-    pendingAt = null;
+    lastInvokeTime = time;
+    func.apply(thisArg, args);
   };
 
-  /**
-   * @description 디바운스된 함수를 즉시 실행합니다. 이때, 타이머를 취소하고, 대기 중인 함수를 실행합니다.
-   */
-  const flush = () => {
-    cancelTimer();
-    invoke();
-    pendingAt = null;
+  // 연속 호출이 끝났거나(wait 경과) maxWait에 닿았으면 실행할 때입니다.
+  const shouldInvoke = (time: number) => {
+    if (lastCallTime === null) return true;
+
+    const timeSinceLastCall = time - lastCallTime;
+    return (
+      timeSinceLastCall >= wait ||
+      timeSinceLastCall < 0 || // 시스템 시계가 뒤로 가면 새 연속 호출로 본다.
+      (maxWait !== undefined && time - lastInvokeTime >= maxWait)
+    );
   };
 
-  const debounced = function (this: any, ...args: Parameters<F>) {
-    if (signal?.aborted) {
+  // wait과 maxWait 중 먼저 닿는 시점까지 남은 시간
+  const getRemainingWait = (time: number) => {
+    const untilWait = wait - (time - (lastCallTime ?? time));
+    if (maxWait === undefined) return untilWait;
+    return Math.min(untilWait, maxWait - (time - lastInvokeTime));
+  };
+
+  // 타이머를 끝내는 시점(연속 호출 끝 · maxWait 도달 · flush): trailing이면 마지막 호출을 실행하고, 아니면 버립니다.
+  const trailingEdge = (time: number) => {
+    timeoutId = null;
+    if (trailing) invoke(time);
+    pendingThis = undefined;
+    pendingArgs = null;
+  };
+
+  // 호출마다 타이머를 다시 걸지 않고, 타이머가 끝났을 때 남은 시간만큼 다시 겁니다.
+  const onTimerEnd = () => {
+    const time = Date.now();
+    if (shouldInvoke(time)) {
+      trailingEdge(time);
       return;
     }
+    timeoutId = setTimeout(onTimerEnd, getRemainingWait(time));
+  };
+
+  // 시각까지 초기화해 다음 호출을 새 연속 호출의 첫 호출로 만듭니다.
+  const cancel = () => {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+    timeoutId = null;
+    pendingThis = undefined;
+    pendingArgs = null;
+    lastCallTime = null;
+    lastInvokeTime = 0;
+  };
+
+  // 남은 시간을 기다리지 않고 대기 중인 실행을 바로 처리합니다. 호출 시각은 그대로라 wait 안의 다음 호출은 같은 연속 호출로 봅니다.
+  const flush = () => {
+    if (timeoutId === null) return;
+    clearTimeout(timeoutId);
+    trailingEdge(Date.now());
+  };
+
+  const debounced = function (this: unknown, ...args: Parameters<F>) {
+    if (signal?.aborted) return;
+
+    const time = Date.now();
+    const isInvoking = shouldInvoke(time);
 
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     pendingThis = this;
     pendingArgs = args;
+    lastCallTime = time;
 
-    const isFirstCall = timeoutId == null;
-
-    if (isFirstCall) {
-      pendingAt = Date.now();
+    // 새 연속 호출의 첫 호출: 타이머를 걸고, leading이면 바로 실행합니다.
+    if (isInvoking && timeoutId === null) {
+      lastInvokeTime = time;
+      timeoutId = setTimeout(onTimerEnd, getRemainingWait(time));
+      if (leading) invoke(time);
+      return;
     }
 
-    schedule();
-
-    if (leading && isFirstCall) {
-      invoke();
+    // 타이머가 끝나기 전에 maxWait에 닿은 호출은 바로 실행합니다.
+    if (isInvoking && timeoutId !== null && maxWait !== undefined) {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(onTimerEnd, Math.min(wait, maxWait));
+      invoke(time);
+      return;
     }
+
+    // 연속 호출 중인데 타이머가 없으면(maxWait으로 실행된 직후 등) 다시 겁니다.
+    if (timeoutId === null)
+      timeoutId = setTimeout(onTimerEnd, getRemainingWait(time));
   };
 
   debounced.cancel = cancel;
