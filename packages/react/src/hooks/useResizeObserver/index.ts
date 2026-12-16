@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { usePreservedCallback } from '../usePreservedCallback';
 
 interface UseResizeObserverOptions {
@@ -54,31 +54,26 @@ export function useResizeObserver<T extends HTMLElement>({
   action,
   box = 'content-box',
 }: UseResizeObserverOptions): UseResizeObserverReturnType<T> {
-  const [element, setElement] = useState<T | null>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const preservedCallback = usePreservedCallback(action);
 
-  const ref = useCallback((node: T | null) => {
-    setElement(node);
-  }, []);
+  const ref = useCallback(
+    (node: T | null) => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
 
-  const preservedCallbackAction = usePreservedCallback(
-    ([entry]: ResizeObserverEntry[]) => {
-      if (!entry) return;
+      if (!node) return;
 
-      action(entry);
-    }
+      const observer = new ResizeObserver(([entry]) => {
+        if (entry) preservedCallback(entry);
+      });
+      observer.observe(node, { box });
+      observerRef.current = observer;
+    },
+    [box, preservedCallback]
   );
-
-  useEffect(() => {
-    if (!element) return;
-
-    const observer = new ResizeObserver(preservedCallbackAction);
-
-    observer.observe(element, { box });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [element, preservedCallbackAction, box]);
 
   return { ref };
 }
