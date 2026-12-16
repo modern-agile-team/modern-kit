@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { usePreservedCallback } from '../usePreservedCallback';
-import { noop } from '@modern-kit/utils';
+import { noop, wrapInArray } from '@modern-kit/utils';
 
 export interface UseIntersectionObserverProps extends IntersectionObserverInit {
   onIntersectStart?: (entry: IntersectionObserverEntry) => void;
@@ -24,7 +24,7 @@ interface UseIntersectionObserverReturnType<T extends HTMLElement> {
  *
  * @param {(entry: IntersectionObserverEntry) => void} params.onIntersectStart - 타겟 요소가 viewport 내에 들어갈 때 호출되는 콜백 함수입니다.
  * @param {(entry: IntersectionObserverEntry) => void} params.onIntersectEnd - 타겟 요소가 viewport에서 나갈 때 호출되는 콜백 함수입니다.
- * @param {boolean} [params.enabled=true] - Observer를 활성화할지 여부를 나타냅니다. `false`일 경우 Observer가 작동하지 않습니다.
+ * @param {boolean} [params.enabled=true] - Observer를 활성화할지 여부를 나타냅니다. `false`일 경우 Observer가 작동하지 않고, 다시 `true`가 되면 이미 보이는 요소도 새로 들어온 것으로 보고 `onIntersectStart`를 호출합니다.
  * @param {boolean} [params.calledOnce=false] - 요소가 교차할 때 콜백을 `한 번`만 호출할지 여부를 나타냅니다.
  * @param {Element} [params.root=null] - 교차할 때 기준이 되는 root 요소입니다. 기본값은 `null`이며 이는 viewport를 의미합니다.
  * @param {number | number[]} [params.threshold=0] - Observer가 콜백을 호출하는 임계값을 나타냅니다.
@@ -63,19 +63,25 @@ export function useIntersectionObserver<T extends HTMLElement>({
   const observerRef = useRef<IntersectionObserver | null>(null);
   const calledCount = useRef(0);
 
+  // 렌더링을 기다리지 않고 직전 교차 상태와 비교하기 위해 ref로 관리합니다.
+  const isIntersectingRef = useRef(false);
+  const observedNodeRef = useRef<T | null>(null);
+
   const intersectionObserverCallback = usePreservedCallback(
     ([entry]: IntersectionObserverEntry[], observer: IntersectionObserver) => {
       if (!entry) return;
 
       const targetElement = entry.target as T;
+      const wasIntersecting = isIntersectingRef.current;
+      isIntersectingRef.current = entry.isIntersecting;
       setIsIntersecting(entry.isIntersecting);
 
-      if (entry.isIntersecting) {
+      if (entry.isIntersecting && !wasIntersecting) {
         calledCount.current += 1;
 
         setHasIntersected(true);
         onIntersectStart(entry);
-      } else if (isIntersecting) {
+      } else if (!entry.isIntersecting && wasIntersecting) {
         // 최초 mount 시에 호출을 방지하고, 타겟 요소가 viewport에서 나갈 때만 호출
         calledCount.current += 1;
 
@@ -88,27 +94,53 @@ export function useIntersectionObserver<T extends HTMLElement>({
     }
   );
 
+  // 렌더링마다 새로 만든 배열을 넘겨도 값이 같으면 다시 관찰하지 않도록 문자열로 비교합니다.
+  const thresholdKey = wrapInArray(threshold).flat().join(',');
+
   const targetRef = useCallback(
-    (node: T) => {
-      // 기존 observer가 활성화된 상태에서 새로운 요소를 관찰하기 전에 기존 observer 관찰 중지하며, 메모리 누수를 방지
+    (node: T | null) => {
+      // 요소나 옵션이 바뀌면 새 observer로 다시 관찰하므로 기존 관찰은 먼저 끊습니다. (메모리 누수 방지)
       if (observerRef.current) {
         observerRef.current.disconnect();
         observerRef.current = null;
       }
 
-      if (node == null || !enabled) return;
+      if (node == null) return;
+
+      // 꺼 둔 동안의 교차 상태는 버립니다. 다시 켰을 때 이미 보이면 새로 들어온 것으로 봅니다.
+      // (무한 스크롤에서 로딩 중 껐다가 켰을 때 다음 페이지를 다시 요청하도록)
+      if (!enabled) {
+        isIntersectingRef.current = false;
+        return;
+      }
+
+      // calledOnce로 한 번 들어오고 나갔으면 더 관찰하지 않습니다.
+      if (calledOnce && calledCount.current > 1) return;
+
+      // 다른 요소면 교차 상태를 처음부터 봅니다. 같은 요소를 옵션만 바꿔 다시 관찰할 때는 이어서 봅니다.
+      if (node !== observedNodeRef.current) {
+        observedNodeRef.current = node;
+        isIntersectingRef.current = false;
+      }
 
       observerRef.current = new IntersectionObserver(
         intersectionObserverCallback,
         {
-          threshold,
+          threshold: thresholdKey.split(',').map(Number),
           root,
           rootMargin,
         }
       );
       observerRef.current.observe(node);
     },
-    [enabled, threshold, root, rootMargin, intersectionObserverCallback]
+    [
+      enabled,
+      calledOnce,
+      thresholdKey,
+      root,
+      rootMargin,
+      intersectionObserverCallback,
+    ]
   );
 
   return { ref: targetRef, isIntersecting, hasIntersected };
