@@ -34,7 +34,7 @@
     "prettier": "^3.8.1",
     "turbo": "^2.11.14",
     "typescript": "catalog:stable/typescript",
-    "typescript-eslint": "^8.59.2"
+    "typescript-eslint": "^8.75.0"
   },
   "engines": {
     "node": ">=24",
