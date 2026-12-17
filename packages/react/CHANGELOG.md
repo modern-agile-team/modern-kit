@@ -1,5 +1,33 @@
 # @modern-kit/react
 
+## 3.2.1
+
+### Patch Changes
+
+- [#1173](https://github.com/modern-agile-team/modern-kit/pull/1173) [`a2836f1`](https://github.com/modern-agile-team/modern-kit/commit/a2836f1f962d00205ddf941e54db19bdd38512a9) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(utils): debounce leading과 maxWait을 함께 쓸 때 maxWait이 동작하지 않던 문제 수정 - @ssi02014
+
+  - `debounce`: `maxWait`을 첫 호출이 아니라 마지막 실행 기준으로 계산해, 호출이 이어지는 동안 `maxWait`마다 실행
+  - `debounce`: `leading`과 `maxWait`을 함께 쓰면 첫 호출을 바로 실행한 뒤 `maxWait`마다 실행
+  - `debounce`: `trailing`이 `false`일 때 `flush`는 실행하지 않고 대기 중인 호출을 취소
+  - `throttle`: `maxWait`을 `wait`과 같게 준 `debounce`로 단순화
+  - `useDebounce` · `useDebouncedState` · `useDebouncedInputValue`: `maxWait` 설명을 바뀐 동작에 맞게 수정
+
+- [#1171](https://github.com/modern-agile-team/modern-kit/pull/1171) [`e3c446f`](https://github.com/modern-agile-team/modern-kit/commit/e3c446f44ca60a00220b95302250f7ef019c94f3) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(react): useIntersectionObserver 콜백이 중복 호출되던 문제 수정 - @ssi02014
+
+  - 교차 상태가 바뀔 때만 `onIntersectStart` · `onIntersectEnd` 호출 (threshold 배열에서 비율이 바뀔 때마다 `onIntersectStart`가 다시 호출되던 문제)
+  - `threshold`를 값으로 비교해 인라인 배열로 넘겨도 observer를 다시 만들지 않음
+  - 옵션이 바뀌어 같은 요소를 다시 관찰할 때 `onIntersectStart`를 다시 호출하지 않음
+  - `calledOnce`로 관찰이 끝난 뒤에는 다시 관찰하지 않음
+  - `enabled`를 다시 켰을 때 이미 보이는 요소면 `onIntersectStart` 호출 (기존 동작 유지)
+
+- [#1172](https://github.com/modern-agile-team/modern-kit/pull/1172) [`e34e39b`](https://github.com/modern-agile-team/modern-kit/commit/e34e39b2757001b641b383dad7d0e87d2277b7bb) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(react): useResizeObserver 요소 관찰을 useEffect 대신 ref callback에서 처리 - @ssi02014
+
+  - 요소를 state에 담은 뒤 `useEffect`에서 관찰하던 방식을, callback ref에서 바로 관찰하도록 변경
+  - 요소가 연결 · 교체될 때 state 변경으로 생기던 추가 렌더링 제거
+
+- Updated dependencies [[`654bc24`](https://github.com/modern-agile-team/modern-kit/commit/654bc241ccd27fe8939e288fb8b269b3cc61aab4), [`a2836f1`](https://github.com/modern-agile-team/modern-kit/commit/a2836f1f962d00205ddf941e54db19bdd38512a9)]:
+  - @modern-kit/utils@3.6.0
+
 ## 3.2.0
 
 ### Minor Changes

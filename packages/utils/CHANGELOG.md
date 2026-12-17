@@ -1,5 +1,25 @@
 # @modern-kit/utils
 
+## 3.6.0
+
+### Minor Changes
+
+- [#1169](https://github.com/modern-agile-team/modern-kit/pull/1169) [`654bc24`](https://github.com/modern-agile-team/modern-kit/commit/654bc241ccd27fe8939e288fb8b269b3cc61aab4) Thanks [@ssi02014](https://github.com/ssi02014)! - feat(utils): getCurrentChromeVersion · getInteractiveWidgetValue · isAndroidWebView 신규 함수 추가 - @ssi02014
+
+  - `getCurrentChromeVersion`: `userAgent`에서 Chrome 메이저 버전을 가져오는 함수 추가
+  - `getInteractiveWidgetValue`: viewport 메타 태그에서 `interactive-widget` 값을 가져오는 함수 추가
+  - `isAndroidWebView`: `userAgent`로 Android WebView 환경인지 확인하는 함수 추가
+
+### Patch Changes
+
+- [#1173](https://github.com/modern-agile-team/modern-kit/pull/1173) [`a2836f1`](https://github.com/modern-agile-team/modern-kit/commit/a2836f1f962d00205ddf941e54db19bdd38512a9) Thanks [@ssi02014](https://github.com/ssi02014)! - fix(utils): debounce leading과 maxWait을 함께 쓸 때 maxWait이 동작하지 않던 문제 수정 - @ssi02014
+
+  - `debounce`: `maxWait`을 첫 호출이 아니라 마지막 실행 기준으로 계산해, 호출이 이어지는 동안 `maxWait`마다 실행
+  - `debounce`: `leading`과 `maxWait`을 함께 쓰면 첫 호출을 바로 실행한 뒤 `maxWait`마다 실행
+  - `debounce`: `trailing`이 `false`일 때 `flush`는 실행하지 않고 대기 중인 호출을 취소
+  - `throttle`: `maxWait`을 `wait`과 같게 준 `debounce`로 단순화
+  - `useDebounce` · `useDebouncedState` · `useDebouncedInputValue`: `maxWait` 설명을 바뀐 동작에 맞게 수정
+
 ## 3.5.0
 
 ### Minor Changes
