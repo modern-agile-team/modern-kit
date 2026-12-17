@@ -3668,9 +3668,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@changesets/cli@npm:^3.0.0":
-  version: 3.1.0
-  resolution: "@changesets/cli@npm:3.1.0"
+"@changesets/cli@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "@changesets/cli@npm:3.2.0"
   dependencies:
     "@changesets/apply-release-plan": "npm:^8.2.0"
     "@changesets/assemble-release-plan": "npm:^7.1.0"
@@ -3683,7 +3683,7 @@ __metadata:
     "@changesets/read": "npm:^1.1.0"
     "@changesets/should-skip-package": "npm:^1.0.1"
     "@changesets/types": "npm:^7.1.0"
-    "@changesets/write": "npm:^1.1.0"
+    "@changesets/write": "npm:^1.1.1"
     "@clack/prompts": "npm:^1.8.1"
     "@manypkg/get-packages": "npm:^3.1.0"
     "@pnpm/deps.graph-sequencer": "npm:^1100.0.1"
@@ -3695,7 +3695,7 @@ __metadata:
     tinyexec: "npm:^1.3.1"
   bin:
     changeset: bin.js
-  checksum: 10c0/2b653e28edca4e5ffea01d532ae2f677b01eb861f7f26d5583fd60cda2dcea114500b5bb4ad58ee517edf4da5f6060969f38ce148fc3f825ccb019ff81f721b9
+  checksum: 10c0/21bf7e65ef8bd8c6f807147304312ba214172fc4799eca526edd9dc04cb0bf0b8e7c6ca6ab368115e28e95289c2d0195e92ddaf545b2354ad3c6f473d83ccfd7
   languageName: node
   linkType: hard
 
@@ -3809,15 +3809,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@changesets/write@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "@changesets/write@npm:1.1.0"
+"@changesets/write@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@changesets/write@npm:1.1.1"
   dependencies:
     "@changesets/format": "npm:^0.1.3"
     "@changesets/types": "npm:^7.1.0"
     human-id: "npm:^4.2.2"
     yaml: "npm:^2.9.0"
-  checksum: 10c0/319143a049dcaae663b6b148835c187187f36f3e1c7461fd832129fb23ddddeaf6d27bfd6072e922a9b51ca6c34bbb9447a72bdaf463ae18bdc20eea8c48ff31
+  checksum: 10c0/60b9825327574561b156de64def0681348be6d00cf4c58bafd23683bbfef04feab3f44c115013b552312d9fb3677099434705e41a6d74c5b5812175d6d78a549
   languageName: node
   linkType: hard
 
@@ -14865,7 +14865,7 @@ __metadata:
   resolution: "modern-kit@workspace:."
   dependencies:
     "@changesets/changelog-github": "npm:^2.0.0"
-    "@changesets/cli": "npm:^3.0.0"
+    "@changesets/cli": "npm:^3.2.0"
     "@eslint/js": "npm:^10.0.1"
     "@types/node": "catalog:stable/node"
     eslint: "catalog:stable/eslint"
