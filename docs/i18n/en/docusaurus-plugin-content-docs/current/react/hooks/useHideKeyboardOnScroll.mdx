@@ -1,0 +1,99 @@
+import { useHideKeyboardOnScroll } from '@modern-kit/react';
+
+# useHideKeyboardOnScroll
+
+A custom hook that hides the keyboard when the user drags the screen up or down while it is open on mobile (iOS, Android).
+
+It hides the keyboard by blurring the focused input element (text-type `input`, `textarea`, `contenteditable`).
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useHideKeyboardOnScroll/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+function useHideKeyboardOnScroll(): void;
+```
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- **Where to call it**
+  - It uses [useKeyboardStatus](./useKeyboardStatus) internally. Call it only once, at the top of your application.
+- **When the keyboard is hidden**
+  - It works only after the keyboard is fully open (`keyboardUpEnd`).
+  - It relies on touch movement, not the scroll event, so dragging hides the keyboard even on a screen with nothing to scroll.
+  - The direction is decided only once, when the touch first moves more than 10px from where it started. The keyboard is hidden if the vertical movement is not smaller than the horizontal movement.
+  - For a touch that starts before the keyboard is fully open, the distance is measured from the first movement after it opens.
+- **When the keyboard is kept**
+  - If the first direction is horizontal (swiping a carousel, etc.), the keyboard is kept until that touch ends.
+  - A touch that starts in a `textarea` or `contenteditable` with scrollable content does not hide the keyboard. This includes an input element that grows with its content while its direct wrapper scrolls.
+  - If the focused element or any of its ancestors has the `data-keep-keyboard` attribute, the keyboard is kept.
+:::
+
+<br />
+
+## Usage
+
+### Basic Usage
+
+Call it once at the top of your application to apply it to every screen.
+
+```tsx title="typescript"
+import { useHideKeyboardOnScroll } from '@modern-kit/react';
+
+const App = () => {
+  useHideKeyboardOnScroll();
+
+  return <Router />;
+};
+```
+
+<br />
+
+### Excluding Specific Inputs or Areas
+
+Add the `data-keep-keyboard` attribute to the input element or the area around it.
+
+```tsx title="typescript"
+const Example = () => {
+  return (
+    <>
+      <input data-keep-keyboard />
+
+      <form data-keep-keyboard>
+        <input />
+        <textarea />
+      </form>
+    </>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  useHideKeyboardOnScroll();
+
+  const inputStyle = { display: 'block', width: '100%', padding: '8px', fontSize: '16px', marginBottom: '8px' };
+
+  return (
+    <div>
+      <input placeholder="Dragging hides the keyboard." style={inputStyle} />
+      <input data-keep-keyboard placeholder="Dragging keeps the keyboard." style={inputStyle} />
+      <p>🧪 Tap an input on a mobile device, then drag the screen up or down. (Does nothing on desktop)</p>
+      <p>💡 Key point: the keyboard stays open for the input with the data-keep-keyboard attribute.</p>
+    </div>
+  );
+};
+
+<Example />

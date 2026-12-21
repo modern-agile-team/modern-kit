@@ -1,0 +1,109 @@
+import { useKeyboardStatus } from '@modern-kit/react';
+
+# useKeyboardStatus
+
+A custom hook that tracks the status of the virtual keyboard on mobile (iOS, Android).
+
+It detects when the keyboard starts moving from `focusin`/`focusout` on input elements, and when it finishes moving from changes in the screen height.
+
+<br />
+
+## Code
+
+[🔗 View source code](https://github.com/modern-agile-team/modern-kit/blob/main/packages/react/src/hooks/useKeyboardStatus/index.ts)
+
+<br />
+
+## Interface
+
+```ts title="typescript"
+type KeyboardStatus =
+  | 'idle'
+  | 'keyboardUpStart'
+  | 'keyboardUpEnd'
+  | 'keyboardDownStart'
+  | 'keyboardDownEnd';
+
+function useKeyboardStatus(): KeyboardStatus;
+```
+
+<br />
+
+### Returns
+
+| Value | Description |
+| ----- | ----------- |
+| `idle` | Initial state, or an environment other than iOS and Android |
+| `keyboardUpStart` | The keyboard has started to open |
+| `keyboardUpEnd` | The keyboard is fully open |
+| `keyboardDownStart` | The keyboard has started to close |
+| `keyboardDownEnd` | The keyboard is fully closed |
+
+<br />
+
+## Remarks
+
+:::caution Caution
+- **How it detects the keyboard**
+  - iOS, and Android Chrome 108 or later: from the difference between `window.innerHeight` and the height of `window.visualViewport`. On Android Chrome, if `interactive-widget` is `resizes-content` or `overlays-content`, it uses the method below.
+  - Other Android environments: from how much `window.innerHeight` has shrunk compared to its value while no input element is focused. The baseline is measured again when the screen rotates.
+  - An Android WebView is also distinguished only by its Chrome version and the `interactive-widget` value.
+  - To tell the keyboard apart from the address bar showing or hiding, the keyboard counts as open only when the height difference is greater than 150px.
+- **When it cannot detect the keyboard**
+  - By default, it cannot detect the keyboard in an Android WebView on Chrome 108 or later where `window.innerHeight` also shrinks when the keyboard opens. Set `interactive-widget=resizes-content` in the viewport meta tag.
+  - On Android environments that use `window.innerHeight`, if the hook mounts or the screen rotates while an input element is focused, the height is not used until the focus is released. Call the hook in a parent component that mounts before the input element.
+  - Zooming in shrinks the height of `window.visualViewport`, so the keyboard may be wrongly detected as open.
+- **When leaving the page**
+  - If the page is hidden while the keyboard is open (switching tabs, switching apps, etc.), the input element loses focus.
+:::
+
+<br />
+
+## Usage
+
+### Basic Usage
+
+```tsx title="typescript"
+import { useKeyboardStatus } from '@modern-kit/react';
+
+const CommentForm = () => {
+  const keyboardStatus = useKeyboardStatus();
+  const isKeyboardOpen = keyboardStatus === 'keyboardUpEnd';
+
+  return (
+    <form>
+      <textarea />
+      {!isKeyboardOpen && <BottomNavigation />}
+    </form>
+  );
+};
+```
+
+<br />
+
+### Example
+
+export const Example = () => {
+  const keyboardStatus = useKeyboardStatus();
+
+  return (
+    <div>
+      <input
+        placeholder="Input"
+        style={{ padding: '8px', fontSize: '16px' }}
+      />
+      <p>keyboardStatus: {keyboardStatus}</p>
+      <p>🧪 Tap the input on a mobile device. (Always idle on desktop)</p>
+      <p>💡 Key point: it distinguishes the start and the end of the keyboard opening and closing.</p>
+    </div>
+  );
+};
+
+<Example />
+
+<br />
+
+## References
+
+- [Viewport resize behavior - Chrome for Developers](https://developer.chrome.com/blog/viewport-resize-behavior)
+- [VisualViewport - MDN](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport)
