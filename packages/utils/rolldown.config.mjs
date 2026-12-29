@@ -10,6 +10,7 @@ const CATEGORY_LIST = [
   'device',
   'file',
   'formatter',
+  'hangul',
   'math',
   'number',
   'object',

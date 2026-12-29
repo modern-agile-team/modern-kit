@@ -5,6 +5,7 @@ export * from './date';
 export * from './device';
 export * from './file';
 export * from './formatter';
+export * from './hangul';
 export * from './math';
 export * from './number';
 export * from './object';

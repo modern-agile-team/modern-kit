@@ -218,6 +218,7 @@ packages/utils/src/[category]/[functionName]/[functionName].bench.ts
 | `device`    | `docs/docs/utils/device/`    | `docs/i18n/en/.../utils/device/`    |
 | `file`      | `docs/docs/utils/file/`      | `docs/i18n/en/.../utils/file/`      |
 | `formatter` | `docs/docs/utils/formatter/` | `docs/i18n/en/.../utils/formatter/` |
+| `hangul`    | `docs/docs/utils/hangul/`    | `docs/i18n/en/.../utils/hangul/`    |
 | `math`      | `docs/docs/utils/math/`      | `docs/i18n/en/.../utils/math/`      |
 | `number`    | `docs/docs/utils/number/`    | `docs/i18n/en/.../utils/number/`    |
 | `object`    | `docs/docs/utils/object/`    | `docs/i18n/en/.../utils/object/`    |
